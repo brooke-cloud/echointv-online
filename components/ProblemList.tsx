@@ -5,6 +5,8 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 
+const PAGE_SIZE = 16;
+
 interface Problem {
   id: number;
   slug: string;
@@ -30,6 +32,7 @@ export default function ProblemList({
   const [selectedCompany, setSelectedCompany] = useState("All");
   const [selectedDifficulty, setSelectedDifficulty] = useState("All");
   const [selectedStage, setSelectedStage] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // 1. 公司列表去重
   const companies = useMemo(() => {
@@ -86,11 +89,20 @@ export default function ProblemList({
     });
   }, [problems, searchQuery, selectedCompany, selectedDifficulty, selectedStage]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredProblems.length / PAGE_SIZE));
+  const activePage = Math.min(currentPage, totalPages);
+  const pageStart = (activePage - 1) * PAGE_SIZE;
+  const paginatedProblems = filteredProblems.slice(pageStart, pageStart + PAGE_SIZE);
+  const visiblePages = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
+    (page) => page === 1 || page === totalPages || Math.abs(page - activePage) <= 1,
+  );
+
   const handleClearFilters = () => {
     setSearchQuery("");
     setSelectedCompany("All");
     setSelectedDifficulty("All");
     setSelectedStage("All");
+    setCurrentPage(1);
   };
 
   const hasActiveFilters =
@@ -106,7 +118,7 @@ export default function ProblemList({
         <input
           type="text"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
           placeholder="Search problems..."
           className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm text-gray-900 bg-white shadow-sm"
         />
@@ -119,7 +131,7 @@ export default function ProblemList({
           {companies.map((comp) => (
             <button
               key={comp}
-              onClick={() => setSelectedCompany(comp)}
+              onClick={() => { setSelectedCompany(comp); setCurrentPage(1); }}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition ${
                 selectedCompany.toLowerCase() === comp.toLowerCase()
                   ? "bg-blue-600 text-white shadow-sm"
@@ -139,7 +151,7 @@ export default function ProblemList({
           {difficulties.map((diff) => (
             <button
               key={diff}
-              onClick={() => setSelectedDifficulty(diff)}
+              onClick={() => { setSelectedDifficulty(diff); setCurrentPage(1); }}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition ${
                 selectedDifficulty.toLowerCase() === diff.toLowerCase()
                   ? "bg-blue-600 text-white shadow-sm"
@@ -161,7 +173,7 @@ export default function ProblemList({
           {stages.map((st) => (
             <button
               key={st}
-              onClick={() => setSelectedStage(st)}
+              onClick={() => { setSelectedStage(st); setCurrentPage(1); }}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition ${
                 selectedStage === st
                   ? "bg-blue-600 text-white shadow-sm"
@@ -178,6 +190,11 @@ export default function ProblemList({
       <div className="flex items-center justify-between pt-4 border-t border-gray-100">
         <span className="text-xs sm:text-sm text-gray-500 font-medium">
           {filteredProblems.length} problems found
+          {filteredProblems.length > 0 && (
+            <span className="ml-2 text-gray-400">
+              · Showing {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredProblems.length)}
+            </span>
+          )}
         </span>
         {hasActiveFilters && (
           <button
@@ -191,7 +208,7 @@ export default function ProblemList({
 
       {/* 题目卡片网格 */}
       <div className="grid grid-cols-1 gap-6 pt-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        {filteredProblems.map((problem) => {
+        {paginatedProblems.map((problem) => {
           const isOA = isProblemOA(problem);
 
           const originalIndex = problems.findIndex((p) => p.id === problem.id);
@@ -276,6 +293,51 @@ export default function ProblemList({
           );
         })}
       </div>
+
+      {totalPages > 1 && (
+        <nav aria-label="Problem list pagination" className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <button
+            type="button"
+            disabled={activePage === 1}
+            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-blue-300 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+
+          {visiblePages.map((page, index) => {
+            const previousPage = visiblePages[index - 1];
+            return (
+              <span key={page} className="contents">
+                {previousPage && page - previousPage > 1 && (
+                  <span aria-hidden="true" className="px-1 text-gray-400">…</span>
+                )}
+                <button
+                  type="button"
+                  aria-current={page === activePage ? "page" : undefined}
+                  onClick={() => setCurrentPage(page)}
+                  className={`min-w-10 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
+                    page === activePage
+                      ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+                      : "border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:text-blue-600"
+                  }`}
+                >
+                  {page}
+                </button>
+              </span>
+            );
+          })}
+
+          <button
+            type="button"
+            disabled={activePage === totalPages}
+            onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+            className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-blue-300 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
