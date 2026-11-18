@@ -29,7 +29,7 @@ const aliases: Record<Section, string[]> = {
   topics: ["topics", "topic", "tags", "知识点", "标签"],
   problemDescription: ["problem description", "problem", "description", "题目描述", "问题描述"],
   examples: ["example", "examples", "sample", "samples", "示例", "样例"],
-  functionName: ["function name", "method name", "函数名", "方法名"],
+  functionName: ["function name", "method name", "class name", "函数名", "方法名"],
   parameters: ["parameters", "parameter", "params", "参数"],
   returnDescription: ["return description", "returns", "return", "返回值", "返回描述"],
   constraints: ["constraints", "constraint", "限制", "约束", "限制条件"],
@@ -177,7 +177,7 @@ function parseExamples(text: string) {
 
     const label = trimmed.replace(/^\*\*(.*?)\*\*$/, "$1").replace(/[:：]\s*$/, "").toLowerCase();
     if (label === "input" || label === "输入") { example ||= { input: "", output: "", explanation: "" }; field = "input"; continue; }
-    if (label === "output" || label === "输出") { example ||= { input: "", output: "", explanation: "" }; field = "output"; continue; }
+    if (label === "output" || label === "expected output" || label === "输出") { example ||= { input: "", output: "", explanation: "" }; field = "output"; continue; }
     if (["explanation", "解释", "说明"].includes(label)) { example ||= { input: "", output: "", explanation: "" }; field = "explanation"; continue; }
     if (example && field && trimmed) example[field] = [example[field], originalLine.trimEnd()].filter(Boolean).join("\n");
   }
@@ -202,7 +202,7 @@ function parseMarkdownExamples(text: string) {
     const match = normalized.match(/^(?:examples?|samples?|\u793a\u4f8b|\u6837\u4f8b)\s*(?:#\s*|no\.?\s*)?(?:\d+|[\u4e00-\u5341]+)?\s*(?:[.):\uFF1A\-\u2013\u2014]\s*)?(.*)$/i);
     if (!match) return undefined;
     const remainder = match[1].trim();
-    if (remainder && !/^(?:input|output|explanation|\u8f93\u5165|\u8f93\u51fa|\u89e3\u91ca|\u8bf4\u660e)\s*[:\uFF1A]/i.test(remainder)) return undefined;
+    if (remainder && !/^(?:input|(?:expected\s+)?output|explanation|\u8f93\u5165|\u8f93\u51fa|\u89e3\u91ca|\u8bf4\u660e)\s*[:\uFF1A]/i.test(remainder)) return undefined;
     return { remainder };
   };
   const save = () => {
@@ -212,13 +212,13 @@ function parseMarkdownExamples(text: string) {
   };
   const applyFieldLine = (value: string) => {
     const trimmed = value.trim();
-    const boldInline = trimmed.match(/^\*\*\s*(input|output|explanation|\u8f93\u5165|\u8f93\u51fa|\u89e3\u91ca|\u8bf4\u660e)\s*[:\uFF1A]?\s*\*\*\s*(?:[:\uFF1A]\s*)?(.*)$/i);
-    const plainInline = trimmed.match(/^(input|output|explanation|\u8f93\u5165|\u8f93\u51fa|\u89e3\u91ca|\u8bf4\u660e)\s*[:\uFF1A]\s*(.*)$/i);
+    const boldInline = trimmed.match(/^\*\*\s*(input|(?:expected\s+)?output|explanation|\u8f93\u5165|\u8f93\u51fa|\u89e3\u91ca|\u8bf4\u660e)\s*[:\uFF1A]?\s*\*\*\s*(?:[:\uFF1A]\s*)?(.*)$/i);
+    const plainInline = trimmed.match(/^(input|(?:expected\s+)?output|explanation|\u8f93\u5165|\u8f93\u51fa|\u89e3\u91ca|\u8bf4\u660e)\s*[:\uFF1A]\s*(.*)$/i);
     const inlineField = boldInline || plainInline;
     if (!inlineField) return false;
     example ||= { input: "", output: "", explanation: "" };
     const inlineLabel = inlineField[1].toLowerCase();
-    field = inlineLabel === "input" || inlineLabel === "\u8f93\u5165" ? "input" : inlineLabel === "output" || inlineLabel === "\u8f93\u51fa" ? "output" : "explanation";
+    field = inlineLabel === "input" || inlineLabel === "\u8f93\u5165" ? "input" : inlineLabel === "output" || inlineLabel === "expected output" || inlineLabel === "\u8f93\u51fa" ? "output" : "explanation";
     const inlineValue = inlineField[2].trim();
     if (inlineValue) example[field] = [example[field], inlineValue].filter(Boolean).join("\n");
     return true;
@@ -234,7 +234,7 @@ function parseMarkdownExamples(text: string) {
       if (exampleHeading.remainder) applyFieldLine(exampleHeading.remainder);
       continue;
     }
-    if (inExamples && isSectionBoundary(trimmed)) break;
+    if (inExamples && (/^function description$/i.test(heading(trimmed)) || isSectionBoundary(trimmed))) break;
     if (!inExamples || isFenceLine(trimmed)) continue;
 
     if (applyFieldLine(trimmed)) continue;
@@ -376,9 +376,10 @@ export function parseProblemImportText(raw: string): InterviewImportPayload {
       continue;
     }
     const contextualLabel = cleanLabel(inline?.label || headingText);
+    if (current === "functionName" && contextualLabel === "methods") { current = undefined; continue; }
     if (current === "parameters" && /^(name|type|description|名称|类型|描述)$/.test(contextualLabel)) { add("parameters", originalLine); continue; }
     if (current === "returnDescription" && /^(description|描述)$/.test(contextualLabel)) continue;
-    if (current === "examples" && /^(input|output|explanation|输入|输出|解释|说明)$/.test(contextualLabel)) { add("examples", originalLine); continue; }
+    if (current === "examples" && /^(input|output|expected output|explanation|输入|输出|解释|说明)$/.test(contextualLabel)) { add("examples", originalLine); continue; }
     const mapped = inline ? sectionFor(inline.label) : sectionFor(headingText);
     if (mapped) { current = mapped; if (inline?.value) add(mapped, inline.value); continue; }
     if (current) add(current, originalLine);

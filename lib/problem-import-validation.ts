@@ -118,6 +118,10 @@ export function validateProblemImportSemantics(payload: InterviewImportPayload):
     const delimiter = delimiterIssue(code);
     if (delimiter) add({ code: "solution-syntax-delimiter", severity: "error", field, message: `${language} solution: ${delimiter}` });
     const names = functionNames(language, code);
+    if (language !== "sql") {
+      const classPattern = language === "python" ? /^\s*class\s+([A-Za-z_]\w*)\b/gm : /\bclass\s+([A-Za-z_]\w*)\b/g;
+      for (const match of code.matchAll(classPattern)) names.push(match[1]);
+    }
     if (language !== "sql" && !names.length) add({ code: "solution-entry-missing", severity: "warning", field, message: `No callable entry function was detected in the ${language} solution.` });
     if (declared && declared !== "solve" && names.length && !names.includes(declared)) add({ code: "function-name-conflict", severity: "error", field, message: `Function Name is “${declared}”, but the ${language} solution defines ${names.map((name) => `“${name}”`).join(", ")}.` });
     if (declared && declaredParameters.length && names.includes(declared)) {

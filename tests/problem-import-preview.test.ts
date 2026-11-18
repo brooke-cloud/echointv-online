@@ -59,4 +59,44 @@ const examplesCandidate = multipleExamplesPreview.candidates.find((candidate) =>
 assert.equal(examplesCandidate?.confidence, "high");
 assert.equal(Array.isArray(examplesCandidate?.value) ? examplesCandidate.value.length : 0, 3);
 
+const classTemplate = `Title
+Design a Queue
+Stage
+Technical Interview
+Example
+Example 1
+Input:
+\`\`\`python
+operations = [("enqueue", 5)]
+\`\`\`
+Expected Output:
+\`\`\`text
+5
+\`\`\`
+Explanation:
+The maximum is 5.
+Function Description
+Class Name
+MaxQueue
+Methods
+| Method | Parameters | Return Description |
+|---|---|---|
+| enqueue(value) | Integer value | Adds an element. |
+Solutions
+Python Solution
+\`\`\`python
+class MaxQueue:
+    def enqueue(self, value):
+        pass
+\`\`\``;
+const classPayload = parseProblemImportText(classTemplate);
+const classPreview = buildProblemImportPreview(classTemplate, classPayload);
+assert.equal(classPayload.examples.length, 1);
+assert.equal(classPayload.examples[0].output, "5");
+assert.equal(classPayload.examples[0].explanation, "The maximum is 5.");
+assert.equal(classPayload.functionDescription.functionName, "MaxQueue");
+assert.equal(classPreview.candidates.find((candidate) => candidate.key === "stage")?.value, "VO");
+assert.equal(classPreview.candidates.find((candidate) => candidate.key === "functionName")?.confidence, "high");
+assert.equal(classPreview.issues.some((issue) => issue.code === "example-missing-output"), false);
+
 console.log("problem import preview tests passed");

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { retryAsync } from "@/lib/retry";
 import { deleteProblem, deleteProblems } from "./actions";
 import ConfirmDeleteButton from "@/components/ConfirmDeleteButton";
 import BulkDeleteControls, { BULK_DELETE_FORM_ID } from "./BulkDeleteControls";
@@ -22,24 +22,39 @@ export default async function AdminProblemsPage({
   const trimmedSearch = search?.trim();
 
   // 🌟 支持根据标题、公司、分类、难度或 ID 进行多字段搜索
-  const problems = await prisma.problem.findMany({
-    where: trimmedSearch
-      ? {
-          OR: [
-            { title: { contains: trimmedSearch, mode: "insensitive" } },
-            { company: { contains: trimmedSearch, mode: "insensitive" } },
-            { category: { contains: trimmedSearch, mode: "insensitive" } },
-            { difficulty: { contains: trimmedSearch, mode: "insensitive" } },
-            ...(!isNaN(Number(trimmedSearch))
-              ? [{ id: Number(trimmedSearch) }]
-              : []),
-          ],
-        }
-      : undefined,
-    orderBy: {
-      id: "desc",
-    },
+  const problemsResult = await retryAsync(
+    () => prisma.problem.findMany({
+      where: trimmedSearch
+        ? {
+            OR: [
+              { title: { contains: trimmedSearch, mode: "insensitive" } },
+              { company: { contains: trimmedSearch, mode: "insensitive" } },
+              { category: { contains: trimmedSearch, mode: "insensitive" } },
+              { difficulty: { contains: trimmedSearch, mode: "insensitive" } },
+              ...(!isNaN(Number(trimmedSearch))
+                ? [{ id: Number(trimmedSearch) }]
+                : []),
+            ],
+          }
+        : undefined,
+      orderBy: { id: "desc" },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        company: true,
+        difficulty: true,
+        category: true,
+        isFree: true,
+      },
+    }),
+    { attempts: 3, delayMs: 400 },
+  ).catch((queryError: unknown) => {
+    console.error("Unable to load the admin problem list", queryError);
+    return null;
   });
+  const databaseUnavailable = problemsResult === null;
+  const problems = problemsResult ?? [];
 
   return (
     <main className="py-10 sm:py-12">
@@ -58,8 +73,8 @@ export default async function AdminProblemsPage({
 
             {/* 数据数量 */}
             <p className="mt-2 text-gray-500">
-              {problems.length} problems in database
-              {trimmedSearch && (
+              {databaseUnavailable ? "Problem data is temporarily unavailable" : `${problems.length} problems in database`}
+              {!databaseUnavailable && trimmedSearch && (
                 <span className="ml-2 font-medium text-blue-600">
                   (匹配到 {problems.length} 条结果)
                 </span>
@@ -126,9 +141,24 @@ export default async function AdminProblemsPage({
         )}
 
         {/* Problem 数据表 */}
-        <BulkDeleteControls action={deleteProblems} total={problems.length} />
+        {databaseUnavailable && (
+          <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-950">
+            <p className="font-semibold">The database did not respond in time.</p>
+            <p className="mt-1 text-sm text-amber-800">
+              The management page is still available, but the problem list cannot be shown until the connection recovers.
+            </p>
+            <Link
+              href={trimmedSearch ? `/admin/problems?search=${encodeURIComponent(trimmedSearch)}` : "/admin/problems"}
+              className="mt-3 inline-flex rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold text-amber-900 transition hover:bg-amber-100"
+            >
+              Try loading again
+            </Link>
+          </div>
+        )}
 
-        <section className="mt-4 overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
+        {!databaseUnavailable && <BulkDeleteControls action={deleteProblems} total={problems.length} />}
+
+        {!databaseUnavailable && <section className="mt-4 overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
 
           {/* 表格 */}
           <table className="min-w-[800px] w-full text-left">
@@ -234,7 +264,7 @@ export default async function AdminProblemsPage({
               ) : (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="px-6 py-16 text-center"
                   >
                     <p className="font-medium text-gray-900">
@@ -262,7 +292,7 @@ export default async function AdminProblemsPage({
 
           </table>
 
-        </section>
+        </section>}
 
       </div>
     </main>

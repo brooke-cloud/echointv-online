@@ -1,58 +1,38 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { retryAsync } from "@/lib/retry";
 import { isPaywallEnabled } from "@/lib/site-settings";
 import PaywallToggle from "@/components/admin/PaywallToggle";
 
 // Admin Dashboard
 export default async function AdminPage() {
-  const [
-    problemCount,
-    postCount,
-    companies,
-    categories,
-    recentProblems,
-    recentPosts,
-    paywallEnabled,
-  ] = await Promise.all([
-    prisma.problem.count(),
-
-    prisma.post.count(),
-
-    prisma.problem.findMany({
-      select: {
-        company: true,
-      },
-      distinct: ["company"],
-    }),
-
-    prisma.problem.findMany({
-      select: {
-        category: true,
-      },
-      distinct: ["category"],
-    }),
-
-    prisma.problem.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
-      take: 5,
-    }),
-
-    prisma.post.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
-      take: 5,
-    }),
-
-    isPaywallEnabled(),
-  ]);
+  const dashboardData = await retryAsync(
+    () => Promise.all([
+      prisma.problem.count(),
+      prisma.post.count(),
+      prisma.problem.findMany({ select: { company: true }, distinct: ["company"] }),
+      prisma.problem.findMany({ select: { category: true }, distinct: ["category"] }),
+      prisma.problem.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: { id: true, title: true, company: true, difficulty: true } }),
+      prisma.post.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: { id: true, title: true, category: true, date: true } }),
+    ]),
+    { attempts: 2, delayMs: 400 },
+  ).catch((error: unknown) => {
+    console.error("Unable to load admin dashboard data", error);
+    return null;
+  });
+  const [problemCount, postCount, companies, categories, recentProblems, recentPosts] = dashboardData ?? [null, null, [], [], [], []];
+  // The paywall setting has a secure default when its database read fails.
+  const paywallEnabled = await isPaywallEnabled();
 
   return (
     <main className="py-12">
       {/* Dashboard 内容容器 */}
       <div className="mx-auto max-w-7xl px-6">
+        {!dashboardData && (
+          <div role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            Database data is temporarily unavailable. Counts and recent content will appear after the connection recovers. Please refresh this page later.
+          </div>
+        )}
 
         {/* Dashboard 页面顶部 */}
         <section>
@@ -80,7 +60,7 @@ export default async function AdminPage() {
 
             {/* 统计数字 */}
             <p className="mt-3 text-4xl font-bold text-gray-900">
-              {problemCount}
+              {problemCount ?? "?"}
             </p>
 
             {/* 管理入口 */}
@@ -102,7 +82,7 @@ export default async function AdminPage() {
 
             {/* 统计数字 */}
             <p className="mt-3 text-4xl font-bold text-gray-900">
-              {postCount}
+              {postCount ?? "?"}
             </p>
 
             {/* 管理入口 */}
@@ -124,7 +104,7 @@ export default async function AdminPage() {
 
             {/* 统计数字 */}
             <p className="mt-3 text-4xl font-bold text-gray-900">
-              {companies.length}
+              {dashboardData ? companies.length : "?"}
             </p>
 
             {/* 统计说明 */}
@@ -143,7 +123,7 @@ export default async function AdminPage() {
 
             {/* 统计数字 */}
             <p className="mt-3 text-4xl font-bold text-gray-900">
-              {categories.length}
+              {dashboardData ? categories.length : "?"}
             </p>
 
             {/* 统计说明 */}
@@ -221,7 +201,7 @@ export default async function AdminPage() {
                 ))
               ) : (
                 <p className="py-8 text-gray-500">
-                  No problems yet.
+                  {dashboardData ? "No problems yet." : "Recent problems are temporarily unavailable."}
                 </p>
               )}
 
@@ -285,7 +265,7 @@ export default async function AdminPage() {
                 ))
               ) : (
                 <p className="py-8 text-gray-500">
-                  No Blog posts yet.
+                  {dashboardData ? "No Blog posts yet." : "Recent blog posts are temporarily unavailable."}
                 </p>
               )}
 

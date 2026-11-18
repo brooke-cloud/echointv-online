@@ -50,7 +50,7 @@ function normalizedDifficulty(value: string) {
 function normalizedStage(value: string) {
   const normalized = value.trim().toLowerCase();
   if (/^(oa|online assessment|线上测评|笔试)$/.test(normalized)) return "OA";
-  if (/^(vo|virtual onsite|coding interview|技术轮面|onsite)$/.test(normalized)) return "VO";
+  if (/^(vo|virtual onsite|coding interview|technical interview|技术轮面|onsite)$/.test(normalized)) return "VO";
   return "";
 }
 
@@ -88,7 +88,7 @@ export function buildProblemImportPreview(raw: string, payload: InterviewImportP
   field("topics", "Topics", payload.topics.join(", "), /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:topics?|tags)\b/i);
   field("description", "Problem Description", payload.problemDescription, /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:problem description|problem)\b/i);
   field("examples", "Examples", payload.examples, /^\s*(?:#{1,6}\s*)?(?:[-*+]\s+|\d+[.)]\s+)?(?:\*\*)?(?:examples?|samples?)(?:\s*(?:#\s*|no\.?\s*)?\d+)?(?:\*\*)?\s*[.):\uFF1A\-\u2013\u2014]?/im);
-  field("functionName", "Function Name", payload.functionDescription.functionName, /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:function name|method name)\b/i);
+  field("functionName", "Function Name", payload.functionDescription.functionName, /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:function name|method name|class name)\b/i);
   field("parameters", "Parameters", payload.functionDescription.parameters, /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:parameters?|params)\b/i);
   field("returnDescription", "Return Description", payload.functionDescription.returnDescription, /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:return description|returns?|return)\b/i);
   field("constraintsText", "Constraints", payload.constraints.join("\n"), /^\s*(?:#{1,6}\s*)?(?:\*\*)?constraints?\b/i);
@@ -113,6 +113,10 @@ export function buildProblemImportPreview(raw: string, payload: InterviewImportP
   field("aiCommonMistakes", "Common Mistakes", payload.aiAnalysis.commonMistakes, /^\s*(?:#{1,6}\s*)?(?:\*\*)?common mistakes\b/i);
   field("aiFollowUpQuestions", "Follow-up Questions", payload.aiAnalysis.followUpQuestions, /^\s*(?:#{1,6}\s*)?(?:\*\*)?follow[ -]?up(?: questions)?\b/i);
   field("aiBetterStrategy", "Better Answer Strategy", payload.aiAnalysis.betterStrategy, /^\s*(?:#{1,6}\s*)?(?:\*\*)?better(?: answer)? strategy\b/i);
+
+  if (/^\s*(?:#{1,6}\s*)?(?:\*\*)?class name(?:\*\*)?\s*:?.*$/im.test(raw) && /^\s*(?:#{1,6}\s*)?(?:\*\*)?methods(?:\*\*)?\s*:?.*$/im.test(raw)) {
+    warnings.push("The Methods table has no matching structured field in this form; review its method contracts before applying the import.");
+  }
 
   const issues = validateProblemImportSemantics(payload);
   for (const issue of issues) {
