@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
 
     {
-      url: `${siteUrl}/contact`,
+      url: `${siteUrl}/community`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.5,

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, Shield, UserRound, X } from "lucide-react";
+import { Menu, Shield, UserRound, X } from "lucide-react";
 import { fetchJson } from "@/lib/fetch-json";
 import { useLanguage } from "@/lib/use-language";
 
@@ -24,8 +24,7 @@ export default function SaaSNavbar() {
           ["Home", "/"],
           ["Interview Questions", "/problem"],
           ["Interview Experiences", "/blog"],
-          ["Pricing", "/pricing"],
-          ["Our Services", "/contact"],
+          ["Community", "/community"],
         ],
         search: "Search",
         signIn: "Sign In",
@@ -35,7 +34,7 @@ export default function SaaSNavbar() {
         logout: "Log out",
       }
     : {
-        links: [["首页", "/"], ["面试真题", "/problem"], ["面试经验", "/blog"], ["价格", "/pricing"], ["我们的服务", "/contact"]],
+        links: [["首页", "/"], ["面试真题", "/problem"], ["面试经验", "/blog"], ["社区与公告", "/community"]],
         search: "搜索",
         signIn: "登录",
         signUp: "免费注册",
@@ -81,9 +80,6 @@ export default function SaaSNavbar() {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
-          <Link href="/problem" className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-500 hover:border-blue-200 hover:text-blue-600">
-            <Search className="h-3.5 w-3.5" /> {copy.search}
-          </Link>
           <div className="flex rounded-xl bg-slate-100 p-1 text-[11px] font-bold">
             <button onClick={() => setLanguage("en")} className={`rounded-lg px-2 py-1.5 ${language === "en" ? "bg-white text-blue-600 shadow-sm" : "text-slate-500"}`}>EN</button>
             <button onClick={() => setLanguage("zh")} className={`rounded-lg px-2 py-1.5 ${language === "zh" ? "bg-white text-blue-600 shadow-sm" : "text-slate-500"}`}>中文</button>

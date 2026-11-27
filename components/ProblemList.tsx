@@ -4,6 +4,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/lib/use-language";
 
 const PAGE_SIZE = 16;
 
@@ -28,6 +29,8 @@ export default function ProblemList({
   problems: Problem[];
   paywallEnabled?: boolean;
 }) {
+  const { language } = useLanguage();
+  const zh = language === "zh";
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCompany, setSelectedCompany] = useState("All");
   const [selectedDifficulty, setSelectedDifficulty] = useState("All");
@@ -48,7 +51,7 @@ export default function ProblemList({
 
   // 🌟 3. 精准判定 OA / VO（严格以数据库 stage 为准，绝不再误伤 board/load/loan 等英文单词）
   const isProblemOA = (prob: Problem) => {
-    const st = ((prob as any).stage || "").trim().toUpperCase();
+    const st = (prob.stage || "").trim().toUpperCase();
     if (st === "OA") return true;
     if (st === "VO") return false;
 
@@ -119,14 +122,14 @@ export default function ProblemList({
           type="text"
           value={searchQuery}
           onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-          placeholder="Search problems..."
+          placeholder={zh ? "搜索题目..." : "Search problems..."}
           className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm text-gray-900 bg-white shadow-sm"
         />
       </div>
 
       {/* 1. Company 筛选 */}
       <div className="space-y-2">
-        <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">Company</div>
+        <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">{zh ? "公司" : "Company"}</div>
         <div className="flex flex-wrap gap-2">
           {companies.map((comp) => (
             <button
@@ -138,7 +141,7 @@ export default function ProblemList({
                   : "border border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:text-blue-600"
               }`}
             >
-              {comp}
+              {comp === "All" && zh ? "全部" : comp}
             </button>
           ))}
         </div>
@@ -146,7 +149,7 @@ export default function ProblemList({
 
       {/* 2. Difficulty 难度筛选 */}
       <div className="space-y-2">
-        <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">Difficulty</div>
+        <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">{zh ? "难度" : "Difficulty"}</div>
         <div className="flex flex-wrap gap-2">
           {difficulties.map((diff) => (
             <button
@@ -158,7 +161,7 @@ export default function ProblemList({
                   : "border border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:text-blue-600"
               }`}
             >
-              {diff}
+              {zh ? ({ All: "全部", Easy: "简单", Medium: "中等", Hard: "困难" } as Record<string, string>)[diff] || diff : diff}
             </button>
           ))}
         </div>
@@ -167,7 +170,7 @@ export default function ProblemList({
       {/* 3. Stage 考核形式筛选 */}
       <div className="space-y-2">
         <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-          Stage (考核形式)
+          {zh ? "考核形式" : "Stage"}
         </div>
         <div className="flex flex-wrap gap-2">
           {stages.map((st) => (
@@ -180,7 +183,7 @@ export default function ProblemList({
                   : "border border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:text-blue-600"
               }`}
             >
-              {st}
+              {st === "All" && zh ? "全部" : st}
             </button>
           ))}
         </div>
@@ -189,10 +192,10 @@ export default function ProblemList({
       {/* 底部统计栏与清除按钮 */}
       <div className="flex items-center justify-between pt-4 border-t border-gray-100">
         <span className="text-xs sm:text-sm text-gray-500 font-medium">
-          {filteredProblems.length} problems found
+          {filteredProblems.length} {zh ? "道题目" : "problems found"}
           {filteredProblems.length > 0 && (
             <span className="ml-2 text-gray-400">
-              · Showing {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredProblems.length)}
+              · {zh ? "显示" : "Showing"} {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredProblems.length)}
             </span>
           )}
         </span>
@@ -201,7 +204,7 @@ export default function ProblemList({
             onClick={handleClearFilters}
             className="text-xs text-blue-600 font-semibold hover:underline"
           >
-            Clear Filters
+            {zh ? "清除筛选" : "Clear Filters"}
           </button>
         )}
       </div>
@@ -241,7 +244,7 @@ export default function ProblemList({
                           : "bg-amber-50 text-amber-800 border border-amber-200/80"
                       }`}
                     >
-                      {isFree ? "Free" : "Paid"}
+                      {isFree ? (zh ? "免费" : "Free") : (zh ? "付费" : "Paid")}
                     </span>
 
                     {/* 🌟 精准的 OA / VO 徽章 */}
@@ -265,7 +268,7 @@ export default function ProblemList({
                           : "bg-rose-50 text-rose-700 border border-rose-200/80"
                       }`}
                     >
-                      {problem.difficulty}
+                      {zh ? ({ Easy: "简单", Medium: "中等", Hard: "困难" } as Record<string, string>)[problem.difficulty] || problem.difficulty : problem.difficulty}
                     </span>
                   </div>
                 </div>
@@ -295,14 +298,14 @@ export default function ProblemList({
       </div>
 
       {totalPages > 1 && (
-        <nav aria-label="Problem list pagination" className="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <nav aria-label={zh ? "题目列表分页" : "Problem list pagination"} className="flex flex-wrap items-center justify-center gap-2 pt-2">
           <button
             type="button"
             disabled={activePage === 1}
             onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
             className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-blue-300 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Previous
+            {zh ? "上一页" : "Previous"}
           </button>
 
           {visiblePages.map((page, index) => {
@@ -334,7 +337,7 @@ export default function ProblemList({
             onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
             className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-blue-300 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Next
+            {zh ? "下一页" : "Next"}
           </button>
         </nav>
       )}

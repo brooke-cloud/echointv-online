@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { posts as fallbackPosts } from "@/data/posts";
 import { retryAsync } from "@/lib/retry";
 import { isPaywallEnabled } from "@/lib/site-settings";
+import LocalizedText from "@/components/LocalizedText";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -49,10 +50,10 @@ export default async function BlogPage() {
         {/* 顶部标题区 */}
         <section className="space-y-2">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
-            Interview Experience
+            <LocalizedText en="Interview Experiences" zh="面试经验" />
           </h1>
           <p className="text-sm sm:text-base text-gray-500 max-w-3xl leading-relaxed">
-            Includes real interview scenarios from major companies, algorithm problem-solving techniques, system design dissections, and job hunting success stories.
+            <LocalizedText en="Includes real interview scenarios from major companies, algorithm problem-solving techniques, system design discussions, and job hunting success stories." zh="收录大厂真实面试经历、算法解题技巧、系统设计讨论和求职成功经验。" />
           </p>
         </section>
 

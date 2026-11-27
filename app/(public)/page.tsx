@@ -197,7 +197,7 @@ const stats = [
                 </p>
               </div>
               <div className="pt-3 border-t border-gray-100">
-                <Link href="/contact" className="text-xs font-semibold text-blue-600 hover:underline">
+                <Link href="/community" className="text-xs font-semibold text-blue-600 hover:underline">
                   了解导师服务 →
                 </Link>
               </div>

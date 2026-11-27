@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { retryAsync } from "@/lib/retry";
 import { getCurrentUser } from "@/lib/user-auth";
 import SubscriptionManager from "@/components/checkout/SubscriptionManager";
+import LocalizedText from "@/components/LocalizedText";
+import UsernameEditor from "@/components/profile/UsernameEditor";
 
 export const dynamic = "force-dynamic";
 const ADMIN_EMAILS = ["admin@echointv.com", "shihaoy74@gmail.com"];
@@ -81,8 +83,8 @@ export default async function ProfilePage() {
         <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm font-medium text-slate-600">EchoINTV learning workspace</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[28px]">学习 Dashboard</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">查看真实练习进度、继续上次学习，并管理收藏与会员状态。</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[28px]"><LocalizedText en="Learning Dashboard" zh="学习 Dashboard" /></h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600"><LocalizedText en="Track your practice progress, continue learning, and manage saved questions and membership." zh="查看真实练习进度、继续上次学习，并管理收藏与会员状态。" /></p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {isAdmin && <Link href="/admin" className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"><Shield className="h-4 w-4" />管理后台</Link>}
@@ -133,13 +135,12 @@ export default async function ProfilePage() {
           </div>
 
           <aside className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-5">
-            <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-950 text-sm font-semibold text-white">{(user.name || user.email)[0].toUpperCase()}</div><div className="min-w-0"><h2 className="truncate text-base font-semibold">{user.name || user.email.split("@")[0]}</h2><p className="mt-1 truncate text-sm text-slate-600">{user.email}</p></div></div>
+            <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-950 text-sm font-semibold text-white">{(user.name || user.email)[0].toUpperCase()}</div><div className="min-w-0 flex-1"><UsernameEditor initialName={user.name || ""} fallbackName={user.email.split("@")[0]} /><p className="mt-1 truncate text-sm text-slate-600">{user.email}</p></div></div>
             <dl className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-sm">
               <div className="flex items-center justify-between gap-4"><dt className="flex items-center gap-2 text-slate-600"><CalendarDays className="h-4 w-4" />加入时间</dt><dd className="text-right font-medium">{memberSince}</dd></div>
               <div className="flex items-center justify-between gap-4"><dt className="flex items-center gap-2 text-slate-600"><Code2 className="h-4 w-4" />账户等级</dt><dd className="text-right font-medium">{isAdmin ? "管理员 · Pro" : user.role === "PRO" ? "EchoINTV Pro" : "免费用户"}</dd></div>
               {proExpiry && <div className="flex items-center justify-between gap-4"><dt className="text-slate-600">Pro 有效期</dt><dd className="text-right font-medium tabular-nums">{proExpiry}</dd></div>}
             </dl>
-            {!isAdmin && user.role !== "PRO" && <Link href="/pricing" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-950 hover:text-blue-700">查看会员方案<ArrowRight className="h-4 w-4" /></Link>}
           </aside>
         </section>
 

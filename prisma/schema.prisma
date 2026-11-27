@@ -125,8 +125,40 @@ model User {
   billingPayments      BillingPayment[]
   billingSubscriptions BillingSubscription[]
   membershipGrants     MembershipGrant[]
+  communityPosts CommunityPost[]
+  communityComments CommunityComment[]
 
   @@index([email])
+}
+
+model CommunityPost {
+  id String @id @default(cuid())
+  authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind String @default("DISCUSSION")
+  title String
+  body String
+  pinnedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  requestId String @unique
+  comments CommunityComment[]
+
+  @@index([pinnedAt, createdAt])
+  @@index([createdAt])
+}
+
+model CommunityComment {
+  id String @id @default(cuid())
+  postId String
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body String
+  createdAt DateTime @default(now())
+  requestId String @unique
+
+  @@index([postId, createdAt])
 }
 
 model BillingPayment {

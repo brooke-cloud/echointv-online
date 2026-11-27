@@ -10,6 +10,11 @@
     "test:judge0": "node --import tsx tests/judge0-smoke.ts",
     "sync:problem-catalog": "node scripts/sync-problem-catalog.mjs",
     "typecheck": "tsc --noEmit --incremental false",
+    "db:dev": "node scripts/prisma-dev.mjs",
+    "db:dev:status": "node scripts/prisma-dev.mjs migrate status",
+    "db:dev:deploy": "node scripts/prisma-dev.mjs migrate deploy",
+    "db:dev:generate": "node scripts/prisma-dev.mjs generate",
+    "db:dev:check": "node scripts/check-community-dev.mjs",
     "lint": "eslint .",
     "check": "npm run test && npm run typecheck && npm run lint"
   },

@@ -2,7 +2,7 @@
 import "katex/dist/katex.min.css";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Code2, Download, FileText, LayoutDashboard, Menu, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, Code2, Download, FileText, LayoutDashboard, Menu, MessagesSquare, ShieldCheck, Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/user-auth";
 
@@ -50,6 +50,7 @@ export default async function AdminLayout({
     { name: "面经管理", href: "/admin/posts", icon: FileText },
     { name: "Interview Import", href: "/admin/ai-import", icon: Download },
     { name: "用户管理", href: "/admin/users", icon: Users },
+    { name: "社区管理", href: "/admin/community", icon: MessagesSquare },
   ];
 
   return (

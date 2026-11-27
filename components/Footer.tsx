@@ -58,19 +58,12 @@ export default function Footer() {
               Blog
             </Link>
 
-            <Link
-              href="/pricing"
-              className="text-sm font-medium text-gray-600 transition hover:text-blue-600"
-            >
-              Pricing
-            </Link>
-
             {/* Contact */}
             <Link
-              href="/contact"
+              href="/community"
               className="text-sm font-medium text-gray-600 transition hover:text-blue-600"
             >
-              Contact
+              Community
             </Link>
 
             <Link href="/privacy" className="text-sm font-medium text-gray-600 transition hover:text-blue-600">

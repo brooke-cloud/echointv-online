@@ -5,6 +5,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import MarkdownRenderer from "./MarkdownRenderer";
+import { useLanguage } from "@/lib/use-language";
 
 interface Post {
   id: number;
@@ -102,6 +103,8 @@ export default function BlogList({
   posts?: Post[];
   paywallEnabled?: boolean;
 }) {
+  const { language } = useLanguage();
+  const zh = language === "zh";
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCompany, setSelectedCompany] = useState("All");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -177,7 +180,7 @@ export default function BlogList({
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="🔍 搜索面经文章标题、目标大厂 (如 IBM / Meta / Amazon / Google)、分类或关键字..."
+          placeholder={zh ? "搜索面经标题、目标公司、分类或关键词..." : "Search experiences by title, company, category, or keyword..."}
           className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm text-gray-900 bg-white shadow-sm transition"
         />
         {searchQuery && (
@@ -185,7 +188,7 @@ export default function BlogList({
             onClick={() => setSearchQuery("")}
             className="absolute right-4 top-3.5 text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2.5 py-1 rounded-full transition font-medium"
           >
-            清空
+            {zh ? "清空" : "Clear"}
           </button>
         )}
       </div>
@@ -194,7 +197,7 @@ export default function BlogList({
       {companies.length > 1 && (
         <div className="space-y-2.5">
           <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-            Company (目标大厂)
+            {zh ? "公司" : "Company"}
           </div>
           <div className="flex flex-wrap gap-2">
             {companies.map((comp) => (
@@ -207,7 +210,7 @@ export default function BlogList({
                     : "border border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:text-blue-600"
                 }`}
               >
-                {comp === "All" ? "All" : `🏢 ${comp}`}
+                {comp === "All" ? (zh ? "全部" : "All") : `🏢 ${comp}`}
               </button>
             ))}
           </div>
@@ -217,7 +220,7 @@ export default function BlogList({
       {/* 分类筛选 */}
       <div className="space-y-2.5">
         <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-          Category (分类领域)
+          {zh ? "分类" : "Category"}
         </div>
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
@@ -230,7 +233,7 @@ export default function BlogList({
                   : "border border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:text-blue-600"
               }`}
             >
-              {cat}
+              {cat === "All" && zh ? "全部" : cat}
             </button>
           ))}
         </div>
@@ -239,14 +242,14 @@ export default function BlogList({
       {/* 统计栏 */}
       <div className="flex items-center justify-between pt-4 border-t border-gray-100">
         <span className="text-sm text-gray-500 font-medium">
-          {filteredPosts.length} articles found
+          {filteredPosts.length} {zh ? "篇面经" : "articles found"}
         </span>
         {hasActiveFilters && (
           <button
             onClick={handleClearFilters}
             className="text-xs text-blue-600 font-semibold hover:underline"
           >
-            Clear Filters
+            {zh ? "清除筛选" : "Clear Filters"}
           </button>
         )}
       </div>
@@ -255,8 +258,8 @@ export default function BlogList({
       <div className="space-y-4">
         {filteredPosts.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 border border-gray-200 text-center text-gray-400 space-y-2">
-            <p className="text-lg font-bold text-gray-700">没有找到匹配的面经文章</p>
-            <p className="text-xs text-gray-400">尝试更换搜索词或清空筛选条件</p>
+            <p className="text-lg font-bold text-gray-700">{zh ? "没有找到匹配的面经" : "No matching experiences found"}</p>
+            <p className="text-xs text-gray-400">{zh ? "试试其他关键词或清除筛选条件" : "Try another keyword or clear the filters"}</p>
           </div>
         ) : (
           filteredPosts.map((post, index) => {
@@ -292,7 +295,7 @@ export default function BlogList({
 
                   {isFree ? (
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      Free
+                      {zh ? "免费" : "Free"}
                     </span>
                   ) : (
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-0.5">
@@ -317,7 +320,7 @@ export default function BlogList({
                 {/* 底部时间与链接 */}
                 <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
                   <div>
-                    {post.date} · 预计阅读 {post.readingTime}
+                    {post.date} · {zh ? "预计阅读" : "Estimated reading time"} {post.readingTime}
                   </div>
                  
                 </div>
