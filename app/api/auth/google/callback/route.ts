@@ -1,17 +1,37 @@
 // app/api/auth/google/callback/route.ts
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { setUserSession } from "@/lib/user-auth";
+import { getGoogleCallbackUrl, getGoogleOAuthOrigin, safeGoogleReturnPath } from "@/lib/google-oauth-url";
+import { googleOAuthFetch } from "@/lib/google-oauth-fetch";
 const ADMIN_EMAILS = ["admin@echointv.com", "shihaoy74@gmail.com"];
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
   const errorParam = searchParams.get("error");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const redirectUri = `${siteUrl}/api/auth/google/callback`;
+  let siteUrl: string;
+  try {
+    siteUrl = getGoogleOAuthOrigin(request);
+  } catch (error) {
+    console.error("Google OAuth configuration error:", error);
+    return NextResponse.json({ error: "Google login is not configured for this site." }, { status: 500 });
+  }
+  const redirectUri = getGoogleCallbackUrl(siteUrl);
+  const cookieStore = await cookies();
+  const stateCookie = cookieStore.get("echo_google_oauth_state")?.value;
+  cookieStore.delete("echo_google_oauth_state");
+  let state: { state: string; returnTo: string } | null = null;
+  try {
+    state = stateCookie ? JSON.parse(stateCookie) : null;
+  } catch {
+    state = null;
+  }
+  if (!state || typeof state.state !== "string" || !state.state || state.state !== searchParams.get("state")) {
+    return NextResponse.redirect(`${siteUrl}/login?error=${encodeURIComponent("Google login session expired. Please try again.")}`);
+  }
+  const returnTo = safeGoogleReturnPath(state.returnTo);
   console.log("[Google OAuth] Callback received");
-  console.log("[Google OAuth] Site URL:", siteUrl);
-  console.log("[Google OAuth] Redirect URI:", redirectUri);
   console.log("[Google OAuth] Has code:", !!code);
   console.log("[Google OAuth] Has GOOGLE_CLIENT_ID:", !!process.env.GOOGLE_CLIENT_ID);
   console.log("[Google OAuth] Has GOOGLE_CLIENT_SECRET:", !!process.env.GOOGLE_CLIENT_SECRET);
@@ -25,7 +45,7 @@ export async function GET(request: Request) {
   }
   try {
     console.log("[Google OAuth] Step 1: Requesting Google token...");
-    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    const tokenRes = await googleOAuthFetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
@@ -37,28 +57,28 @@ export async function GET(request: Request) {
         redirect_uri: redirectUri,
         grant_type: "authorization_code",
       }),
-    });
+    }, "token");
     console.log("[Google OAuth] Google token response status:", tokenRes.status);
     const tokenData = await tokenRes.json();
     console.log("[Google OAuth] Google token response received");
     if (!tokenRes.ok || !tokenData.access_token) {
-      console.error("[Google OAuth] Google token exchange failed:", tokenData);
+      console.error("[Google OAuth] Google token exchange failed:", tokenData.error || tokenRes.status);
       return NextResponse.redirect(
         `${siteUrl}/login?error=${encodeURIComponent(tokenData.error_description || "Google凭证换取失败")}`
       );
     }
     console.log("[Google OAuth] Step 1 successful: Access token received");
     console.log("[Google OAuth] Step 2: Requesting Google user info...");
-    const userInfoRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+    const userInfoRes = await googleOAuthFetch("https://www.googleapis.com/oauth2/v2/userinfo", {
       headers: {
         Authorization: `Bearer ${tokenData.access_token}`,
       },
-    });
+    }, "userinfo");
     console.log("[Google OAuth] Google userinfo response status:", userInfoRes.status);
     const googleUser = await userInfoRes.json();
     console.log("[Google OAuth] Google user info response received");
     if (!userInfoRes.ok) {
-      console.error("[Google OAuth] Google userinfo request failed:", googleUser);
+      console.error("[Google OAuth] Google userinfo request failed:", userInfoRes.status);
       return NextResponse.redirect(
         `${siteUrl}/login?error=${encodeURIComponent(googleUser.error?.message || "Google用户信息获取失败")}`
       );
@@ -103,14 +123,14 @@ export async function GET(request: Request) {
       role: user.role,
     });
     console.log(`[Google OAuth] Login successful: ${email}`);
-    return NextResponse.redirect(`${siteUrl}/`);
-  } catch (err: any) {
+    return NextResponse.redirect(new URL(returnTo, siteUrl));
+  } catch (err: unknown) {
+    const caught = err instanceof Error ? err : new Error("Google login failed");
     console.error("[Google OAuth] Processing failed");
-    console.error("[Google OAuth] Error name:", err?.name);
-    console.error("[Google OAuth] Error message:", err?.message);
-    console.error("[Google OAuth] Error stack:", err?.stack);
+    console.error("[Google OAuth] Error name:", caught.name);
+    console.error("[Google OAuth] Error message:", caught.message);
     return NextResponse.redirect(
-      `${siteUrl}/login?error=${encodeURIComponent(err?.message || "系统异常")}`
+      `${siteUrl}/login?error=${encodeURIComponent(caught.message)}`
     );
   }
 }

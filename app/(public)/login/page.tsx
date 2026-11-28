@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Lock, Mail, AlertCircle, Loader2 } from "lucide-react";
@@ -13,6 +13,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [dismissedUrlError, setDismissedUrlError] = useState(false);
   const [loading, setLoading] = useState(false);
   const requestedRedirect = searchParams.get("redirect");
   const redirectTo =
@@ -20,17 +21,12 @@ export default function LoginPage() {
       ? requestedRedirect
       : "/";
 
-  // 监听 URL 中返回的错误信息（如 Google 登录返回的错误）
-  useEffect(() => {
-    const errorParam = searchParams.get("error");
-    if (errorParam) {
-      setError(decodeURIComponent(errorParam));
-    }
-  }, [searchParams]);
+  const displayedError = error || (!dismissedUrlError ? searchParams.get("error") || "" : "");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setDismissedUrlError(true);
     setLoading(true);
 
     try {
@@ -66,10 +62,10 @@ export default function LoginPage() {
         </div>
 
         {/* 错误提示 */}
-        {error && (
+        {displayedError && (
           <div aria-live="polite" className="flex items-center gap-2 rounded-xl border border-rose-900/60 bg-rose-950/60 p-4 text-sm text-rose-400">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span className="flex-1">{error}</span>
+            <span className="flex-1">{displayedError}</span>
             <button type="submit" form="login-form" className="font-semibold text-white underline" disabled={loading}>
               重试
             </button>
@@ -154,7 +150,7 @@ export default function LoginPage() {
 
         {/* 🌟 Google 一键登录按钮 */}
         <a
-          href="/api/auth/google"
+          href={`/api/auth/google?redirect=${encodeURIComponent(redirectTo)}`}
           className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-700/80 bg-gray-800/90 py-3.5 px-4 text-sm font-semibold text-white shadow-lg transition hover:bg-gray-700/90 hover:border-gray-600 active:scale-[0.99]"
         >
           <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24">

@@ -1,11 +1,19 @@
 // app/api/auth/google/route.ts
 
 import { NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
+import { getGoogleCallbackUrl, getGoogleOAuthOrigin, safeGoogleReturnPath } from "@/lib/google-oauth-url";
 
-export async function GET() {
+export async function GET(request: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const redirectUri = `${siteUrl}/api/auth/google/callback`;
+  let siteUrl: string;
+  try {
+    siteUrl = getGoogleOAuthOrigin(request);
+  } catch (error) {
+    console.error("Google OAuth configuration error:", error);
+    return NextResponse.json({ error: "Google login is not configured for this site." }, { status: 500 });
+  }
+  const redirectUri = getGoogleCallbackUrl(siteUrl);
 
   if (!clientId) {
     return NextResponse.json({ error: "Google Client ID 未配置" }, { status: 500 });
@@ -18,6 +26,16 @@ export async function GET() {
   googleAuthUrl.searchParams.set("response_type", "code");
   googleAuthUrl.searchParams.set("scope", "openid email profile");
   googleAuthUrl.searchParams.set("prompt", "select_account");
+  const state = randomBytes(24).toString("base64url");
+  googleAuthUrl.searchParams.set("state", state);
 
-  return NextResponse.redirect(googleAuthUrl.toString());
+  const response = NextResponse.redirect(googleAuthUrl.toString());
+  response.cookies.set("echo_google_oauth_state", JSON.stringify({ state, returnTo: safeGoogleReturnPath(new URL(request.url).searchParams.get("redirect")) }), {
+    httpOnly: true,
+    secure: siteUrl.startsWith("https:"),
+    sameSite: "lax",
+    path: "/api/auth/google/callback",
+    maxAge: 600,
+  });
+  return response;
 }
