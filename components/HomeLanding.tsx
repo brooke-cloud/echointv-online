@@ -96,7 +96,7 @@ export default function HomeLanding({ totalProblems, totalPosts, companyCount, s
   return (
     <main className="w-full max-w-[100vw] overflow-hidden bg-white text-slate-950">
       <section className="relative w-full max-w-[100vw] overflow-hidden border-b border-slate-100 bg-[radial-gradient(circle_at_82%_18%,rgba(99,102,241,0.16),transparent_30%),radial-gradient(circle_at_12%_8%,rgba(59,130,246,0.11),transparent_30%),linear-gradient(180deg,#ffffff_0%,#fbfdff_100%)]">
-        <div className="mx-auto grid w-full max-w-[1840px] min-w-0 grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-12 pt-14 sm:px-8 lg:grid-cols-[minmax(0,.88fr)_minmax(0,1.12fr)] lg:items-center lg:gap-14 lg:px-12 lg:pb-16 lg:pt-20 xl:px-16 2xl:px-20">
+        <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-12 px-[clamp(20px,3vw,64px)] pb-12 pt-14 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-[clamp(32px,4vw,80px)] lg:pb-16 lg:pt-20">
           <div className="flex w-full min-w-0 max-w-[calc(100vw-40px)] flex-col justify-center sm:max-w-none">
             <div className="mb-7 inline-flex w-fit items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-4 py-2 text-xs font-bold text-blue-700 shadow-sm">
               <Sparkles className="h-4 w-4" /> {copy.badge}
@@ -117,7 +117,7 @@ export default function HomeLanding({ totalProblems, totalPosts, companyCount, s
           <DashboardPreview />
         </div>
 
-        <div className="mx-auto w-full max-w-[1840px] px-5 pb-14 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+        <div className="w-full px-[clamp(20px,3vw,64px)] pb-14">
           <p className="mb-5 text-[11px] font-black uppercase tracking-[.18em] text-slate-500">{copy.companies}</p>
           <div className="flex flex-wrap items-center justify-between gap-5">
             {topCompanies.map((company) => <div key={company} className="flex items-center gap-2 text-sm font-bold text-slate-700"><span className={`text-lg font-black ${companyStyle[company]}`}>{company === "Meta" ? "∞" : company[0]}</span>{company}</div>)}
@@ -133,7 +133,7 @@ export default function HomeLanding({ totalProblems, totalPosts, companyCount, s
       </section>
 
       <section className="bg-[#06142e] text-white">
-        <div className="mx-auto grid w-full max-w-[1840px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[.9fr_1.6fr] lg:px-12 xl:px-16 2xl:px-20">
+        <div className="grid w-full gap-10 px-[clamp(20px,3vw,64px)] py-16 lg:grid-cols-[.9fr_1.6fr]">
           <div className="flex flex-col justify-center">
             <p className="text-xs font-black uppercase tracking-[.18em] text-cyan-300">{copy.why}</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{copy.more}</h2>
@@ -150,7 +150,7 @@ export default function HomeLanding({ totalProblems, totalPosts, companyCount, s
       </section>
 
       <section className="bg-slate-50/70">
-         <div className="mx-auto w-full max-w-[1840px] px-5 py-20 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+         <div className="w-full px-[clamp(20px,3vw,64px)] py-20">
           <SectionHeading title={copy.explore} description={copy.exploreDesc} action={copy.viewAll} href="/problem" />
           <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
             {visibleQuestions.map((question, index) => <QuestionCard key={`${question.id}-${index}`} question={question} />)}

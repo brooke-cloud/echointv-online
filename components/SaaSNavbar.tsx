@@ -63,7 +63,7 @@ export default function SaaSNavbar() {
 
   return (
     <header className="site-navbar sticky top-0 z-50 w-full overflow-hidden border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 min-w-0 max-w-[1440px] items-center gap-5 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 w-full min-w-0 items-center justify-between gap-4 px-[clamp(20px,3vw,64px)]">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="EchoINTV home">
           <Image src="/logo.png" alt="EchoINTV" width={38} height={38} className="h-9 w-9 object-contain" priority />
           <div className="leading-none">
@@ -72,7 +72,7 @@ export default function SaaSNavbar() {
           </div>
         </Link>
 
-        <nav className="mx-auto hidden items-center gap-1 rounded-2xl border border-slate-200/70 bg-slate-50/80 p-1 xl:flex">
+        <nav className="hidden min-w-0 items-center gap-1 rounded-2xl border border-slate-200/70 bg-slate-50/80 p-1 xl:flex">
           {copy.links.map(([label, href]) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return <Link key={href} href={href} className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${active ? "bg-white text-blue-600 shadow-sm" : "text-slate-600 hover:bg-white hover:text-slate-950"}`}>{label}</Link>;

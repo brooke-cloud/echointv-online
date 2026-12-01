@@ -7,10 +7,10 @@ export default function Footer() {
     <footer className="border-t border-gray-200 bg-white">
 
       {/* Footer 内容 */}
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6">
+      <div className="w-full px-[clamp(20px,3vw,64px)] py-10">
 
         {/* Footer 主体 */}
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
 
           {/* 品牌区域 */}
           <div>
@@ -32,7 +32,7 @@ export default function Footer() {
           </div>
 
           {/* Footer 导航 */}
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="flex flex-wrap gap-x-6 gap-y-3 lg:max-w-[60%] lg:justify-end">
 
             {/* Home */}
             <Link
