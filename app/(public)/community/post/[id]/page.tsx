@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/user-auth";
 import { isCommunityAdmin } from "@/lib/community-policy";
 import { addComment, deleteComment, editAnnouncement } from "../../actions";
+import { CategoryLabel } from "@/components/community/CategoryLabel";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function CommunityPostPage({
     <article className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex gap-2 text-xs font-bold">{post.kind === "ANNOUNCEMENT" && <span className="rounded bg-blue-100 px-2 py-1 text-blue-800">Official announcement</span>}{post.pinnedAt && <span className="rounded bg-amber-100 px-2 py-1 text-amber-900">Pinned</span>}</div>
       <h1 className="mt-3 text-3xl font-bold text-slate-950">{post.title}</h1>
+      <span className="mt-3 inline-flex rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700"><CategoryLabel category={post.category} /></span>
       <p className="mt-3 text-sm text-slate-500">{post.author.name || "Member"} · <time dateTime={post.createdAt.toISOString()}>{post.createdAt.toLocaleString("en-US")}</time></p>
       <p className="mt-6 whitespace-pre-wrap break-words leading-7 text-slate-700">{post.body}</p>
       {admin && post.kind === "ANNOUNCEMENT" && <form action={editAnnouncement.bind(null, post.id)} className="mt-6 space-y-3 border-t border-slate-200 pt-5">

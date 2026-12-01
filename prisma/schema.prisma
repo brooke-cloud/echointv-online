@@ -136,6 +136,7 @@ model CommunityPost {
   authorId String
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
   kind String @default("DISCUSSION")
+  category CommunityCategory @default(GENERAL_DISCUSSION)
   title String
   body String
   pinnedAt DateTime?
@@ -146,6 +147,16 @@ model CommunityPost {
 
   @@index([pinnedAt, createdAt])
   @@index([createdAt])
+  @@index([category, createdAt])
+}
+
+enum CommunityCategory {
+  CODING_ALGORITHMS
+  SYSTEM_DESIGN
+  INTERVIEW_EXPERIENCES
+  BEHAVIORAL_INTERVIEWS
+  CAREER_RECRUITING
+  GENERAL_DISCUSSION
 }
 
 model CommunityComment {

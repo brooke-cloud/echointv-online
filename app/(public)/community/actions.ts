@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/user-auth";
 import { isCommunityAdmin, validCommunityText } from "@/lib/community-policy";
+import { isCommunityCategory } from "@/lib/community-categories";
 
 const clean = (value: FormDataEntryValue | null, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -29,6 +30,9 @@ function fail(message: string): never {
 
 export async function createPost(form: FormData) {
   const user = await actor();
+  const submittedCategory = form.get("category");
+  if (submittedCategory !== null && !isCommunityCategory(submittedCategory)) fail("Please select a valid category.");
+  const category = submittedCategory === null ? "GENERAL_DISCUSSION" : submittedCategory;
   if (!validCommunityText(form.get("title"), 3, 160) || !validCommunityText(form.get("body"), 2, 10000)) fail("Please enter a valid title and message.");
   const title = clean(form.get("title"), 160);
   const body = clean(form.get("body"), 10000);
@@ -36,7 +40,7 @@ export async function createPost(form: FormData) {
   const kind = form.get("kind") === "ANNOUNCEMENT" && user.admin ? "ANNOUNCEMENT" : "DISCUSSION";
   if (title.length < 3 || body.length < 2) fail("Please enter a title and message.");
   try {
-    await prisma.communityPost.create({ data: { title, body, authorId: user.id, kind, requestId, pinnedAt: kind === "ANNOUNCEMENT" ? new Date() : null } });
+    await prisma.communityPost.create({ data: { title, body, authorId: user.id, kind, category, requestId, pinnedAt: kind === "ANNOUNCEMENT" ? new Date() : null } });
   } catch (error) {
     if (typeof error === "object" && error && "code" in error && error.code === "P2002") fail("This post was already submitted.");
     fail("Unable to publish right now. Please try again.");

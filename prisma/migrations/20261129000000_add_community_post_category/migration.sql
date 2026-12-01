@@ -1,0 +1,3 @@
+CREATE TYPE "CommunityCategory" AS ENUM ('CODING_ALGORITHMS', 'SYSTEM_DESIGN', 'INTERVIEW_EXPERIENCES', 'BEHAVIORAL_INTERVIEWS', 'CAREER_RECRUITING', 'GENERAL_DISCUSSION');
+ALTER TABLE "CommunityPost" ADD COLUMN "category" "CommunityCategory" NOT NULL DEFAULT 'GENERAL_DISCUSSION';
+CREATE INDEX "CommunityPost_category_createdAt_idx" ON "CommunityPost"("category", "createdAt");
