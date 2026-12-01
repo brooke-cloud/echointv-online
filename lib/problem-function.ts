@@ -141,13 +141,21 @@ export function createPracticeTemplates(description: ProblemFunctionDescription,
   const namesToRender = declaredNames.length ? declaredNames : ["solve"];
   const names = description.parameters.map((parameter, index) => safeIdentifier(parameter.name, `arg${index + 1}`));
   const pythonParameters = names.join(", ");
+  const declaredSignature = (name: string, language: PracticeLanguage) => {
+    const match = description.functionName.match(new RegExp(`\\b${name}\\s*\\(([^)]*)\\)`));
+    const parameters = match?.[1]?.split(",").map((parameter) => parameter.trim()).filter((parameter) => /^[A-Za-z_]\w*$/.test(parameter)) || [];
+    if (language === "Java") return parameters.map((parameter) => `Object ${parameter}`).join(", ");
+    if (language === "C++") return parameters.map((parameter) => `int ${parameter}`).join(", ");
+    return parameters.join(", ");
+  };
   const javaParameters = description.parameters.map((parameter, index) => `${javaType(parameter.type)} ${names[index]}`).join(", ");
   const cppParameters = description.parameters.map((parameter, index) => `${cppType(parameter.type)} ${names[index]}`).join(", ");
   const escaped = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const signatureParameters = (code: string | null | undefined, name: string, fallback: string, language: PracticeLanguage) => {
-    if (!code) return fallback;
+    if (!code) return fallback || declaredSignature(name, language);
     const prefix = language === "Python 3" ? `(?:^|\\n)\\s*(?:async\\s+)?def\\s+${escaped(name)}` : `\\b${escaped(name)}`;
-    return code.match(new RegExp(`${prefix}\\s*\\(([^)]*)\\)`, language === "Python 3" ? "m" : ""))?.[1]?.trim() || fallback;
+    const fromReference = code.match(new RegExp(`${prefix}\\s*\\(([^)]*)\\)`, language === "Python 3" ? "m" : ""))?.[1]?.trim();
+    return (language === "Python 3" ? fromReference?.replace(/^self\s*,?\s*/, "") : fromReference) || fallback || declaredSignature(name, language);
   };
   const pythonTemplate = namesToRender.map((name) => `def ${name}(${signatureParameters(references?.python, name, pythonParameters, "Python 3")}):\n    # Write your solution here\n    pass`).join("\n\n");
   const javaMethods = namesToRender.map((name) => `    public Object ${name}(${signatureParameters(references?.java, name, javaParameters, "Java")}) {\n        // Write your solution here\n        return null;\n    }`).join("\n\n");

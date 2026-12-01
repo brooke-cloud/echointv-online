@@ -63,7 +63,13 @@ assert.doesNotMatch(createPracticeTemplates(signatureFunctionName)["Python 3"], 
 
 const signatureWithMultipleParameters = normalizeProblemFunctionDescription({ functionName: "calculate(left, right), formatResult(value)", parameters: [] });
 assert.equal(primaryFunctionName(signatureWithMultipleParameters.functionName), "calculate");
-assert.match(createPracticeTemplates(signatureWithMultipleParameters)["Python 3"], /^def calculate\(\):[\s\S]*def formatResult\(\):/);
+assert.match(createPracticeTemplates(signatureWithMultipleParameters)["Python 3"], /^def calculate\(left, right\):[\s\S]*def formatResult\(value\):/);
+assert.match(createPracticeTemplates(signatureWithMultipleParameters).Java, /calculate\(Object left, Object right\)/);
+assert.match(createPracticeTemplates(signatureWithMultipleParameters)["C++"], /calculate\(int left, int right\)/);
+assert.match(createPracticeTemplates(signatureWithMultipleParameters).JavaScript, /function calculate\(left, right\)/);
+const classMethodReference = createPracticeTemplates(signatureFunctionName, { python: "class Solution:\n    def maxDistance(self, grid):\n        return 1" });
+assert.match(classMethodReference["Python 3"], /^def maxDistance\(grid\):/);
+assert.doesNotMatch(classMethodReference["Python 3"], /return 1|\bself\b/);
 const multipleFunctionTemplate = createPracticeTemplates(multipleFunctionNames, {
   python: "def sigmoid(z):\n    return z\n\ndef fit_q1(X, y, lr, n_iters):\n    return None\n\ndef predict_q1(X, model, threshold=0.5):\n    return []",
   cpp: "double sigmoid(double z) { return z; }\nauto fit_q1(vector<vector<double>> X, vector<int> y) { return 0; }",
