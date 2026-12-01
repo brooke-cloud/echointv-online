@@ -129,11 +129,11 @@ function cppType(type: string) {
 export function createPracticeTemplates(description: ProblemFunctionDescription, references?: { python?: string | null; java?: string | null; cpp?: string | null; javascript?: string | null; sql?: string | null }): Record<PracticeLanguage, string> {
   if (hasNoFixedFunctionName(description.functionName)) {
     return {
-      "Python 3": "# Write your solution here\n",
-      Java: "// Write your solution here\n",
-      "C++": "// Write your solution here\n",
-      JavaScript: "// Write your solution here\n",
-      SQL: "-- Write your SQL query here\n",
+      "Python 3": "#Please write your solution here\n",
+      Java: "//Please write your solution here\n",
+      "C++": "//Please write your solution here\n",
+      JavaScript: "//Please write your solution here\n",
+      SQL: "--Please write your solution here\n",
     };
   }
 
@@ -157,16 +157,16 @@ export function createPracticeTemplates(description: ProblemFunctionDescription,
     const fromReference = code.match(new RegExp(`${prefix}\\s*\\(([^)]*)\\)`, language === "Python 3" ? "m" : ""))?.[1]?.trim();
     return (language === "Python 3" ? fromReference?.replace(/^self\s*,?\s*/, "") : fromReference) || fallback || declaredSignature(name, language);
   };
-  const pythonTemplate = namesToRender.map((name) => `def ${name}(${signatureParameters(references?.python, name, pythonParameters, "Python 3")}):\n    # Write your solution here\n    pass`).join("\n\n");
-  const javaMethods = namesToRender.map((name) => `    public Object ${name}(${signatureParameters(references?.java, name, javaParameters, "Java")}) {\n        // Write your solution here\n        return null;\n    }`).join("\n\n");
-  const cppFunctions = namesToRender.map((name) => `auto ${name}(${signatureParameters(references?.cpp, name, cppParameters, "C++")}) {\n    // Write your solution here\n}`).join("\n\n");
-  const javascriptFunctions = namesToRender.map((name) => `function ${name}(${signatureParameters(references?.javascript, name, pythonParameters, "JavaScript")}) {\n    // Write your solution here\n}`).join("\n\n");
+  const pythonTemplate = namesToRender.map((name) => `def ${name}(${signatureParameters(references?.python, name, pythonParameters, "Python 3")}):\n    #Please write your solution here\n    pass`).join("\n\n");
+  const javaMethods = namesToRender.map((name) => `    public Object ${name}(${signatureParameters(references?.java, name, javaParameters, "Java")}) {\n        //Please write your solution here\n        return null;\n    }`).join("\n\n");
+  const cppFunctions = namesToRender.map((name) => `auto ${name}(${signatureParameters(references?.cpp, name, cppParameters, "C++")}) {\n    //Please write your solution here\n}`).join("\n\n");
+  const javascriptFunctions = namesToRender.map((name) => `function ${name}(${signatureParameters(references?.javascript, name, pythonParameters, "JavaScript")}) {\n    //Please write your solution here\n}`).join("\n\n");
   return {
     "Python 3": `${pythonTemplate}\n`,
     Java: `class Solution {\n${javaMethods}\n}\n`,
     "C++": `#include <bits/stdc++.h>\nusing namespace std;\n\n${cppFunctions}\n`,
     JavaScript: `${javascriptFunctions}\n`,
-    SQL: "-- Write your SQL query here\n",
+    SQL: "--Please write your solution here\n",
   };
 }
 

@@ -1,54 +1,62 @@
-// app/admin/(protected)/problems/[id]/edit/page.tsx
-
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { normalizeInterviewImportPayload } from "@/lib/interview-import-schema";
-import StructuredProblemEditor from "./StructuredProblemEditor";
+import { parseProblemImportTextWithDiagnostics } from "@/lib/problem-content-import";
+import ProblemForm, { type Draft } from "../../ProblemForm";
 
-
-type Props = {
-  params: Promise<{ id: string }>;
-};
+type Props = { params: Promise<{ id: string }> };
 
 export default async function EditProblemPage({ params }: Props) {
   const { id } = await params;
   const problemId = Number(id);
+  if (!Number.isInteger(problemId) || problemId <= 0) notFound();
 
-  if (isNaN(problemId)) {
-    notFound();
-  }
+  const problem = await prisma.problem.findUnique({ where: { id: problemId } });
+  if (!problem) notFound();
 
-  const problem = await prisma.problem.findUnique({
-    where: { id: problemId },
-  });
-
-  if (!problem) {
-    notFound();
-  }
-
-  const initial = normalizeInterviewImportPayload(problem);
-  const edgeCasesMatch = initial.approach.algorithmSteps.match(/(?:^|\n\n)Edge Cases:\s*\n([\s\S]*)$/i);
+  const content = normalizeInterviewImportPayload(problem, { alignFunctionNames: false });
+  const edgeCasesMatch = content.approach.algorithmSteps.match(/(?:^|\n\n)Edge Cases:\s*\n([\s\S]*)$/i);
   if (edgeCasesMatch) {
-    initial.approach.algorithmSteps = initial.approach.algorithmSteps.slice(0, edgeCasesMatch.index).trim();
-    initial.approach.edgeCases = edgeCasesMatch[1].trim();
+    content.approach.algorithmSteps = content.approach.algorithmSteps.slice(0, edgeCasesMatch.index).trim();
+    content.approach.edgeCases = edgeCasesMatch[1].trim();
   }
+  const legacyExamples = content.examples.length || !problem.example ? [] : parseProblemImportTextWithDiagnostics(problem.example).payload.examples;
+  const language = problem.solutionLanguage.toLowerCase();
+  const solutionLanguage: Draft["solutionLanguage"] =
+    language === "java" ? "Java" : ["cpp", "c++"].includes(language) ? "C++" :
+    ["javascript", "js"].includes(language) ? "JavaScript" : language === "sql" ? "SQL" : "Python";
 
-  return (
-    <main className="bg-slate-50 py-8 sm:py-12">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/admin/problems"
-          className="text-sm font-medium text-blue-600 transition hover:text-blue-800"
-        >
-          ← Back to Problems
-        </Link>
-
-        <h1 className="mt-6 text-3xl font-black text-slate-950">
-          Edit Interview Problem
-        </h1>
-        <div className="mt-8"><StructuredProblemEditor problemId={problem.id} initial={initial} initialIsFree={(problem as { isFree?: boolean }).isFree ?? false} legacyExample={problem.example || ""} similarProblems={problem.similarProblems || ""} /></div>
-      </div>
-    </main>
-  );
+  const initial: Draft = {
+    title: problem.title,
+    company: problem.company,
+    role: problem.role,
+    difficulty: problem.difficulty,
+    stage: problem.stage,
+    category: problem.category,
+    topics: problem.topics.join(", "),
+    description: problem.description,
+    isFree: problem.isFree,
+    functionName: problem.functionName ?? "",
+    parameters: content.functionDescription.parameters,
+    returnDescription: problem.returnDescription ?? "",
+    constraintsText: problem.constraints.join("\n"),
+    approachHowToThink: problem.approachHowToThink ?? "",
+    approachObservations: problem.approachObservations ?? "",
+    approachSteps: problem.approachSteps ?? problem.approach,
+    timeComplexity: problem.timeComplexity,
+    spaceComplexity: problem.spaceComplexity,
+    aiInterviewFocus: problem.aiInterviewFocus ?? "",
+    aiKeyConcepts: problem.aiKeyConcepts ?? "",
+    aiCommonMistakes: problem.aiCommonMistakes ?? "",
+    aiFollowUpQuestions: problem.aiFollowUpQuestions ?? "",
+    aiBetterStrategy: problem.aiBetterStrategy ?? "",
+    solutionPython: content.solution.python,
+    solutionJava: content.solution.java,
+    solutionCpp: content.solution.cpp,
+    solutionJavascript: content.solution.javascript,
+    solutionSql: content.solution.sql,
+    examples: content.examples.length ? content.examples : legacyExamples.length ? legacyExamples : [{ input: "", output: "", explanation: "" }],
+    solutionLanguage,
+  };
+  return <ProblemForm mode="edit" problemId={problemId} initial={initial} similarProblems={problem.similarProblems ?? ""} initialLegacyExample={problem.example} initialFunctionParameters={problem.functionParameters ?? ""} />;
 }

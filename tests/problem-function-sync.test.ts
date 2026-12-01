@@ -21,7 +21,11 @@ assert.ok(templates["Python 3"].startsWith("def kSmallestPairs(nums1, nums2, k):
 assert.match(templates.Java, /kSmallestPairs\(int\[\] nums1, int\[\] nums2, int k\)/);
 assert.match(templates["C++"], /kSmallestPairs\(vector<int>& nums1, vector<int>& nums2, int k\)/);
 assert.match(templates.JavaScript, /function kSmallestPairs\(nums1, nums2, k\)/);
-assert.equal(templates.SQL, "-- Write your SQL query here\n");
+assert.equal(templates.SQL, "--Please write your solution here\n");
+assert.match(templates["Python 3"], /^def kSmallestPairs\(nums1, nums2, k\):\n    #Please write your solution here\n    pass/m);
+assert.match(templates.Java, /\/\/Please write your solution here\n        return null;/);
+assert.match(templates["C++"], /\/\/Please write your solution here/);
+assert.match(templates.JavaScript, /\/\/Please write your solution here/);
 assert.doesNotMatch(templates.Java, /\bsolve\s*\(/);
 assert.doesNotMatch(templates["C++"], /\bsolve\s*\(/);
 assert.match(templates["C++"], /^#include <bits\/stdc\+\+\.h>\nusing namespace std;/);
@@ -31,11 +35,11 @@ const noFixedFunctionTemplates = createPracticeTemplates(normalizeProblemFunctio
   functionName: "No fixed function name",
   parameters: [],
 }));
-assert.equal(noFixedFunctionTemplates["Python 3"], "# Write your solution here\n");
-assert.equal(noFixedFunctionTemplates.Java, "// Write your solution here\n");
-assert.equal(noFixedFunctionTemplates["C++"], "// Write your solution here\n");
-assert.equal(noFixedFunctionTemplates.JavaScript, "// Write your solution here\n");
-assert.equal(noFixedFunctionTemplates.SQL, "-- Write your SQL query here\n");
+assert.equal(noFixedFunctionTemplates["Python 3"], "#Please write your solution here\n");
+assert.equal(noFixedFunctionTemplates.Java, "//Please write your solution here\n");
+assert.equal(noFixedFunctionTemplates["C++"], "//Please write your solution here\n");
+assert.equal(noFixedFunctionTemplates.JavaScript, "//Please write your solution here\n");
+assert.equal(noFixedFunctionTemplates.SQL, "--Please write your solution here\n");
 assert.doesNotMatch(noFixedFunctionTemplates["Python 3"], /def\s+solve|\bpass\b/);
 
 assert.equal(preferredSolutionLanguage({ solutionCpp: "#include <vector>" }), "C++");
