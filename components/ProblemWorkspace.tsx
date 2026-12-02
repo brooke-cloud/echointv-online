@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Editor from "@monaco-editor/react";
 import Link from "next/link";
 import { Bookmark, BrainCircuit, ChevronLeft, Copy, GripVertical, Moon, Play, RotateCcw, Save, Sun, TerminalSquare } from "lucide-react";
-import { alignSolutionFunctionName, createPracticeTemplates, preferredSolutionLanguage, primaryFunctionName, type PracticeLanguage, type ProblemFunctionDescription, type ReferenceSolutionLanguage } from "@/lib/problem-function";
+import { alignSolutionFunctionName, createBlankPracticeTemplates, preferredSolutionLanguage, primaryFunctionName, type PracticeLanguage, type ProblemFunctionDescription, type ReferenceSolutionLanguage } from "@/lib/problem-function";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import { splitComplexityContent } from "@/lib/complexity-content";
 import { shouldAutoInvokePython } from "@/lib/python-execution";
@@ -59,13 +59,7 @@ export default function ProblemWorkspace({ problem, canAccess, problemId, initia
   const primaryTabs = ["Problem", "Approach", "Solution", "Complexity", "AI Analysis"];
   const consoleTabs = ["Examples", "Output", "Custom Test", "Run History"];
   const defaultSolutionLanguage = preferredSolutionLanguage(problem);
-  const practiceTemplates = useMemo(() => createPracticeTemplates(problem.functionDescription, {
-    python: problem.solutionPython || (defaultSolutionLanguage === "Python 3" ? problem.solution : undefined),
-    java: problem.solutionJava || (defaultSolutionLanguage === "Java" ? problem.solution : undefined),
-    cpp: problem.solutionCpp || (defaultSolutionLanguage === "C++" ? problem.solution : undefined),
-    javascript: problem.solutionJavascript || (defaultSolutionLanguage === "JavaScript" ? problem.solution : undefined),
-    sql: problem.solutionSql || (defaultSolutionLanguage === "SQL" ? problem.solution : undefined),
-  }), [problem.functionDescription, problem.solution, problem.solutionPython, problem.solutionJava, problem.solutionCpp, problem.solutionJavascript, problem.solutionSql, defaultSolutionLanguage]);
+  const practiceTemplates = useMemo(() => createBlankPracticeTemplates(), []);
   const [tab, setTab] = useState("Problem"); const [language, setLanguage] = useState<PracticeLanguage>("Python 3"); const [code, setCode] = useState(() => practiceTemplates["Python 3"]); const codeByLanguage = useRef<Partial<Record<PracticeLanguage, string>>>({}); const [solutionLanguage, setSolutionLanguage] = useState<ReferenceSolutionLanguage>(() => defaultSolutionLanguage); const [dark, setDark] = useState(false); const [consoleTab, setConsoleTab] = useState("Examples"); const [example, setExample] = useState(0); const [customInput, setCustomInput] = useState(""); const [runStatus, setRunStatus] = useState<"idle" | "running" | "passed" | "mismatch" | "custom" | "error">("idle"); const [solved, setSolved] = useState(initialSolved); const [favorited, setFavorited] = useState(initialFavorited); const [savingFavorite, setSavingFavorite] = useState(false); const [running, setRunning] = useState(false); const [outputMessage, setOutputMessage] = useState(""); const [hint, setHint] = useState(0); const [notes, setNotes] = useState(""); const [saved, setSaved] = useState(false); const [copied, setCopied] = useState(false); const [leftWidth, setLeftWidth] = useState(50); const workspaceRef = useRef<HTMLDivElement>(null);
   const [, setCompleted] = useState(false);
   const rightPanelRef = useRef<HTMLElement>(null); const [consoleHeight, setConsoleHeight] = useState(300);

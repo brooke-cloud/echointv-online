@@ -126,6 +126,16 @@ function cppType(type: string) {
   return "auto";
 }
 
+export function createBlankPracticeTemplates(): Record<PracticeLanguage, string> {
+  return {
+    "Python 3": "#Please write your solution here\n",
+    Java: "//Please write your solution here\n",
+    "C++": "//Please write your solution here\n",
+    JavaScript: "//Please write your solution here\n",
+    SQL: "--Please write your solution here\n",
+  };
+}
+
 export function createPracticeTemplates(description: ProblemFunctionDescription, references?: { python?: string | null; java?: string | null; cpp?: string | null; javascript?: string | null; sql?: string | null }): Record<PracticeLanguage, string> {
   if (hasNoFixedFunctionName(description.functionName)) {
     return {
