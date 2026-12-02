@@ -87,7 +87,7 @@ export default async function AdminProblemsPage({
             href="/admin/problems/new"
             className="rounded-xl bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
           >
-            Add Problem
+            Add VO Problem
           </Link>
 
         </section>

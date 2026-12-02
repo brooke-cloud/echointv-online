@@ -79,21 +79,6 @@ export default async function AdminDashboardPage() {
           <h1 className="text-2xl font-extrabold text-gray-900">运营数据总览</h1>
           <p className="text-sm text-gray-500 mt-1">监控 EchoINTV 全站数据、用户增长与内容状态</p>
         </div>
-        <div className="flex items-center gap-3">
-          
-          <Link
-            href="/admin/problems/new"
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition shadow-sm whitespace-nowrap"
-          >
-            + 新增题目
-          </Link>
-          <Link
-            href="/admin/posts/new"
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-xl transition shadow-sm whitespace-nowrap"
-          >
-            + 发布面经
-          </Link>
-        </div>
       </div>
 
       {/* 4 个指标卡片 */}
