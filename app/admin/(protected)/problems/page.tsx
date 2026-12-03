@@ -83,12 +83,17 @@ export default async function AdminProblemsPage({
           </div>
 
           {/* 新增题目 */}
-          <Link
-            href="/admin/problems/new"
-            className="rounded-xl bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
-          >
-            Add VO Problem
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link href="/admin/problems/new-oa" className="rounded-xl border border-blue-200 bg-white px-5 py-3 font-medium text-blue-700 transition hover:bg-blue-50">
+              Add OA Problem
+            </Link>
+            <Link
+              href="/admin/problems/new"
+              className="rounded-xl bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
+            >
+              Add VO Problem
+            </Link>
+          </div>
 
         </section>
 

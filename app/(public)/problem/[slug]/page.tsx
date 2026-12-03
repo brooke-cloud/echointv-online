@@ -67,6 +67,7 @@ export default async function ProblemDetailPage({ params }: Props) {
     company: problem.company,
     difficulty: problem.difficulty,
     category: problem.category,
+    stage: problem.stage,
     description: problem.description,
     example: problem.example,
     approach: problem.approach,
