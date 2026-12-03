@@ -1,5 +1,5 @@
-import ProblemForm from "../ProblemForm";
+import OAProblemForm from "../OAProblemForm";
 
 export default function NewOAProblemPage() {
-  return <ProblemForm mode="create" createStage="OA" />;
+  return <OAProblemForm mode="create" createStage="OA" />;
 }
