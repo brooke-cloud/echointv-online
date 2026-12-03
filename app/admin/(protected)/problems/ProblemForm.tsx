@@ -86,7 +86,7 @@ export default function ProblemForm({ mode, createStage = "VO", problemId, initi
     const { payload: parsed, diagnostics } = parseProblemImportTextWithDiagnostics(importText);
     const preview = buildProblemImportPreview(importText, parsed);
     const excludedOAFields: ImportCandidateKey[] = ["timeComplexity", "spaceComplexity", "aiInterviewFocus", "aiKeyConcepts", "aiCommonMistakes", "aiFollowUpQuestions", "aiBetterStrategy"];
-    const candidates = preview.candidates.filter((candidate) => candidate.key !== "stage" && (!isOA || !excludedOAFields.includes(candidate.key)));
+    const candidates = preview.candidates.filter((candidate) => candidate.key !== "stage" && !(mode === "create" && createStage === "VO" && candidate.key === "functionName") && (!isOA || !excludedOAFields.includes(candidate.key)));
     if (isOA) {
       const approachKeys: ImportCandidateKey[] = ["approachHowToThink", "approachObservations", "approachSteps"];
       const approachCandidates = candidates.filter((candidate) => approachKeys.includes(candidate.key));
