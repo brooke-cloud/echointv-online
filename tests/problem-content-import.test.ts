@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { buildProblemImportFeedback, parseProblemImportText, parseProblemImportTextWithDiagnostics } from "../lib/problem-content-import";
 
-const markdown = `# 1. Basic Information
+const markdown = `#  Basic Information
 
 **Title:** K Smallest Pairs From Two Arrays
 **Company:** Google
