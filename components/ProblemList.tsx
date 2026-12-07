@@ -284,14 +284,12 @@ export default function ProblemList({
                 </p>
               </div>
 
-              {/* 底部考点标签 */}
-              <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400 font-medium">
-                <span className="truncate">
-                  {Array.isArray(problem.topics) && problem.topics.length > 0
-                    ? problem.topics.join(" · ")
-                    : problem.category}
-                </span>
-              </div>
+              {/* Bottom row shows the problem's role only. */}
+              {problem.role?.trim() && (
+                <div className="mt-6 border-t border-gray-100 pt-4 text-sm font-semibold text-slate-600">
+                  <span className="block truncate">{problem.role.trim()}</span>
+                </div>
+              )}
             </Link>
           );
         })}
