@@ -5,7 +5,7 @@ import Editor from "@monaco-editor/react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, ChevronLeft, FileCode2, Plus, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
 import { createOAProblem, createProblem, updateProblem } from "./actions";
-import { buildProblemImportFeedback, MAX_PROBLEM_IMPORT_CHARACTERS, parseProblemImportTextWithDiagnostics } from "@/lib/problem-content-import";
+import { buildProblemImportFeedback, MAX_PROBLEM_IMPORT_CHARACTERS, parseOAProblemImportTextWithDiagnostics } from "@/lib/problem-content-import";
 import { buildProblemImportPreview, summarizeImportCandidate, type ImportCandidateKey, type ProblemImportCandidate, type ProblemImportPreview } from "@/lib/problem-import-preview";
 
 type Example = { input: string; output: string; explanation: string };
@@ -82,7 +82,7 @@ export default function OAProblemForm({ mode, createStage = "VO", problemId, ini
   const importProblemContent = () => {
     if (!importText.trim()) { setImportMessage("Paste problem content before importing."); setImportTone("error"); return; }
     if (importText.length > MAX_PROBLEM_IMPORT_CHARACTERS) { setImportMessage(`Content is too large to analyze safely. The limit is ${MAX_PROBLEM_IMPORT_CHARACTERS.toLocaleString()} characters.`); setImportTone("error"); setPendingImport(null); return; }
-    const { payload: parsed, diagnostics } = parseProblemImportTextWithDiagnostics(importText);
+    const { payload: parsed, diagnostics } = parseOAProblemImportTextWithDiagnostics(importText);
     const preview = buildProblemImportPreview(importText, parsed);
     const excludedOAFields: ImportCandidateKey[] = ["timeComplexity", "spaceComplexity", "aiInterviewFocus", "aiKeyConcepts", "aiCommonMistakes", "aiFollowUpQuestions", "aiBetterStrategy"];
     const candidates = preview.candidates.filter((candidate) => candidate.key !== "stage" && !excludedOAFields.includes(candidate.key));
