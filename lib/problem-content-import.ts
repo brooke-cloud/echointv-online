@@ -252,9 +252,13 @@ function parseMarkdownExamples(text: string) {
 function parseParameters(text: string) {
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const cleanTableCell = (cell: string) => cell.trim().replace(/^\*\*\s*(.*?)\s*\*\*$/, "$1").replace(/^`\s*(.*?)\s*`$/, "$1").trim();
+  const isHeaderRow = (cells: string[]) =>
+    /^(?:name|param(?:eter)?s?|argument|名称|参数(?:名称)?)$/i.test(cells[0]) &&
+    /^(?:type|data\s*type|类型|数据类型)$/i.test(cells[1]) &&
+    /^(?:description|desc|说明|描述)$/i.test(cells[2]);
   const tableParameters = lines
     .map((line) => line.replace(/^\||\|$/g, "").split("|").map(cleanTableCell))
-    .filter((cells) => cells.length >= 3 && !/^(name|名称)$/i.test(cells[0]) && !cells.every((cell) => /^:?-{2,}:?$/.test(cell)))
+    .filter((cells) => cells.length >= 3 && !isHeaderRow(cells) && !cells.every((cell) => /^:?-{2,}:?$/.test(cell)))
     .map((cells) => ({ name: cells[0], type: cells[1], description: cells.slice(2).join(" | ") }));
   if (tableParameters.length) return tableParameters;
 

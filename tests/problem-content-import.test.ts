@@ -582,6 +582,16 @@ assert.deepEqual(boldHeaderTable.functionDescription.parameters, [
 ]);
 assert.equal(boldHeaderTable.functionDescription.parameters.some((parameter) => parameter.name.includes("Name")), false);
 
+const oaParameterTable = parseProblemImportText(`# Function Description
+Function Name: getSystemVulnerability
+Parameters
+| Parameter | Type | Description |
+| --- | --- | --- |
+| vulnerability | Integer Array | An array representing the vulnerability of each server. |`);
+assert.deepEqual(oaParameterTable.functionDescription.parameters, [
+  { name: "vulnerability", type: "Integer Array", description: "An array representing the vulnerability of each server." },
+]);
+
 for (const [source, expectedName] of [
   [`# Python Solution
 \`\`\`python

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizeInterviewImportPayload } from "@/lib/interview-import-schema";
 import { parseProblemImportTextWithDiagnostics } from "@/lib/problem-content-import";
 import ProblemForm, { type Draft } from "../../ProblemForm";
+import OAProblemForm from "../../OAProblemForm";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -58,5 +59,6 @@ export default async function EditProblemPage({ params }: Props) {
     examples: content.examples.length ? content.examples : legacyExamples.length ? legacyExamples : [{ input: "", output: "", explanation: "" }],
     solutionLanguage,
   };
-  return <ProblemForm mode="edit" problemId={problemId} initial={initial} similarProblems={problem.similarProblems ?? ""} initialLegacyExample={problem.example} initialFunctionParameters={problem.functionParameters ?? ""} />;
+  const formProps = { mode: "edit" as const, problemId, initial, similarProblems: problem.similarProblems ?? "", initialLegacyExample: problem.example, initialFunctionParameters: problem.functionParameters ?? "" };
+  return problem.stage === "OA" ? <OAProblemForm {...formProps} /> : <ProblemForm {...formProps} />;
 }

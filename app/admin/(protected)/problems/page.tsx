@@ -46,6 +46,7 @@ export default async function AdminProblemsPage({
         difficulty: true,
         category: true,
         isFree: true,
+        stage: true,
       },
     }),
     { attempts: 3, delayMs: 400 },
@@ -59,7 +60,7 @@ export default async function AdminProblemsPage({
   return (
     <main className="py-10 sm:py-12">
       {/* 页面内容容器 */}
-      <div className="mx-auto max-w-7xl px-5 sm:px-6">
+      <div className="w-full px-5 sm:px-6 lg:px-8">
 
         {/* 页面顶部区域 */}
         <section className="flex flex-wrap items-center justify-between gap-6">
@@ -166,7 +167,7 @@ export default async function AdminProblemsPage({
         {!databaseUnavailable && <section className="mt-4 overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
 
           {/* 表格 */}
-          <table className="min-w-[800px] w-full text-left">
+          <table className="min-w-[1050px] w-full text-left">
 
             {/* 表头 */}
             <thead className="bg-gray-50 text-sm text-gray-500">
@@ -178,7 +179,8 @@ export default async function AdminProblemsPage({
                 <th className="px-6 py-4">Difficulty</th>
                 <th className="px-6 py-4">Category</th>
                 <th className="px-6 py-4">Access</th>
-                <th className="px-6 py-4">Actions</th>
+                <th className="px-6 py-4">Stage</th>
+                <th className="min-w-[160px] px-4 py-4">Actions</th>
               </tr>
             </thead>
 
@@ -237,9 +239,16 @@ export default async function AdminProblemsPage({
                       </span>
                     </td>
 
-                    {/* Actions */}
+                    {/* Stage */}
                     <td className="px-6 py-5">
-                      <div className="flex items-center gap-4">
+                      <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${problem.stage === "OA" ? "border-sky-200 bg-sky-50 text-sky-700" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
+                        {problem.stage === "OA" ? "OA" : "VO"}
+                      </span>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="whitespace-nowrap px-4 py-5">
+                      <div className="flex items-center gap-3">
                         <Link
                           href={`/problem/${problem.slug}`}
                           target="_blank"
@@ -269,7 +278,7 @@ export default async function AdminProblemsPage({
               ) : (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-6 py-16 text-center"
                   >
                     <p className="font-medium text-gray-900">
