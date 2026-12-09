@@ -168,9 +168,7 @@ select {
 }
 
 .practice-workspace-dark .markdown-renderer code:not([class*="language-"]) {
-  border-color: #1e40af;
-  background: #172554;
-  color: #bfdbfe;
+  color: inherit;
 }
 
 .practice-workspace-dark .markdown-renderer blockquote {

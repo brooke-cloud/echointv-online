@@ -270,17 +270,10 @@ export default function MarkdownRenderer({ content }: Props) {
               return (
                 <code
                   className="
-                    bg-blue-50
-                    text-blue-700
+                    text-inherit
                     font-mono
-                    text-xs
-                    px-1.5
-                    py-0.5
-                    rounded-md
-                    border
-                    border-blue-100
-                    font-semibold
-                    mx-0.5
+                    text-[0.92em]
+                    font-medium
                   "
                   {...props}
                 >
