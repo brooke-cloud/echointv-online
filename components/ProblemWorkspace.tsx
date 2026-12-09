@@ -57,7 +57,7 @@ async function runJudge0(
 
 export default function ProblemWorkspace({ problem, canAccess, problemId, initialSolved = false, initialFavorited = false }: Props) {
   const isOA = problem.stage?.toUpperCase() === "OA";
-  const primaryTabs = isOA ? ["Problem", "Approach"] : ["Problem", "Approach", "Solution", "Complexity", "AI Analysis"];
+  const primaryTabs = isOA ? ["Problem", "Approach", "Solution"] : ["Problem", "Approach", "Solution", "Complexity", "AI Analysis"];
   const consoleTabs = ["Examples", "Output", "Custom Test", "Run History"];
   const defaultSolutionLanguage = preferredSolutionLanguage(problem);
   const practiceTemplates = useMemo(() => createBlankPracticeTemplates(), []);
