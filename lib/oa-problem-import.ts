@@ -35,6 +35,9 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
   for (const [index, line] of raw.replace(/\r\n/g, "\n").split("\n").entries()) {
     const marker = line.trim().match(/^(```|~~~)/)?.[1];
     if (marker) { if (!fence) fence = marker; else if (fence === marker) fence = null; }
+    // A missing closing solution fence must not swallow the following OA section.
+    const sectionHeading = !marker && /^\s*#{1,2}\s/.test(line) ? splitHeading(line) : null;
+    if (fence && sectionHeading) fence = null;
     const heading = !fence && !marker ? splitHeading(line) : null;
     if (heading && (isHeading(line) || /[:\uFF1A]/.test(line) || line.trim().toLowerCase() === heading.key || headings[line.trim().toLowerCase()])) {
       current = { key: heading.key, lines: heading.inline ? [heading.inline] : [], line: index + 1 };
