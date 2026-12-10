@@ -92,7 +92,7 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
           const marker = line.trim().match(/^(```|~~~)/);
           if (marker) { fenced = !fenced; continue; }
           if (!fenced && /^\s*(?:#{1,6}\s*)?(?:\*\*)?example\s*\d+\b/i.test(line)) { example = { input: "", output: "", explanation: "" }; examples.push(example); field = null; continue; }
-          const part = !fenced && line.trim().match(/^(?:\*\*)?(input|output|explanation)(?:\*\*)?\s*[:：]\s*(.*)$/i);
+          const part = !fenced && line.trim().match(/^(?:\*\*)?(input|output|explanation)\s*[:：](?:\*\*)?\s*(.*)$/i);
           if (part) { if (!example) { example = { input: "", output: "", explanation: "" }; examples.push(example); } field = part[1].toLowerCase() as "input" | "output" | "explanation"; example[field] = part[2]; continue; }
           if (example && field) example[field] = `${example[field] ? `${example[field]}\n` : ""}${line}`;
         }
@@ -109,7 +109,7 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
           else if (field) parts[field]?.push(line);
         }
         add("functionName", (parts.functionName || []).join("\n").trim(), section.line);
-        const parameters = (parts.parameters || []).join("\n").split("\n").map((line) => line.trim().replace(/^[-*]\s*/, "")).filter(Boolean).map((line) => { const [name = "", type = "", ...description] = line.split(/\s*\|\s*/); return { name, type, description: description.join(" | ") }; }).filter((item) => item.name && item.name.toLowerCase() !== "name");
+        const parameters = (parts.parameters || []).join("\n").split("\n").map((line) => line.trim().replace(/^[-*]\s*/, "").replace(/^\|\s*|\s*\|$/g, "")).filter((line) => line && !/^[-:|\s]+$/.test(line)).map((line) => { const [name = "", type = "", ...description] = line.split(/\s*\|\s*/); return { name, type, description: description.join(" | ") }; }).filter((item) => item.name && !/^(name|parameter)$/i.test(item.name));
         add("parameters", parameters, section.line);
         add("returnDescription", (parts.returnDescription || []).join("\n").trim(), section.line);
         break;
