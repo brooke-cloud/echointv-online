@@ -510,22 +510,6 @@ export function parseProblemImportTextWithDiagnostics(raw: string): { payload: I
   return { payload, diagnostics: { recognizedFields, missingFields, warnings } };
 }
 
-// OA has no complexity fields. Keep the shared parser unchanged for VO imports,
-// but exclude complexity from OA data and from its recognition feedback.
-export function parseOAProblemImportTextWithDiagnostics(raw: string): { payload: InterviewImportPayload; diagnostics: ProblemImportDiagnostics } {
-  const { payload, diagnostics } = parseProblemImportTextWithDiagnostics(raw);
-  const recognizedFields = diagnostics.recognizedFields.filter((field) => field !== "Time Complexity" && field !== "Space Complexity");
-  return {
-    payload: { ...payload, complexity: { time: "", space: "" } },
-    diagnostics: {
-      ...diagnostics,
-      recognizedFields,
-      missingFields: diagnostics.missingFields.filter((field) => field !== "Complexity"),
-      warnings: recognizedFields.length ? diagnostics.warnings : ["No supported OA fields were recognized."],
-    },
-  };
-}
-
 export function buildProblemImportFeedback(diagnostics: ProblemImportDiagnostics): ProblemImportFeedback {
   const recognizedCount = diagnostics.recognizedFields.length;
   const details = [

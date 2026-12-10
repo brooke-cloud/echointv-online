@@ -1,19 +1,17 @@
 import assert from "node:assert/strict";
-import { buildProblemImportFeedback, parseOAProblemImportTextWithDiagnostics, parseProblemImportText, parseProblemImportTextWithDiagnostics } from "../lib/problem-content-import";
+import { buildProblemImportFeedback, parseProblemImportText, parseProblemImportTextWithDiagnostics } from "../lib/problem-content-import";
+import { analyzeOAProblemImport } from "../lib/oa-problem-import";
 
 {
   const source = "Title: OA sample\nTime Complexity: O(n)\nSpace Complexity: O(1)";
-  const oa = parseOAProblemImportTextWithDiagnostics(source);
+  const oa = analyzeOAProblemImport(source);
   const vo = parseProblemImportTextWithDiagnostics(source);
-  assert.equal(oa.payload.complexity.time, "");
-  assert.equal(oa.payload.complexity.space, "");
-  assert.deepEqual(oa.diagnostics.recognizedFields, ["Title"]);
-  assert.ok(!oa.diagnostics.missingFields.includes("Complexity"));
+  assert.deepEqual(oa.candidates.map((candidate) => candidate.key), ["title"]);
   assert.equal(vo.payload.complexity.time, "O(n)");
   assert.equal(vo.payload.complexity.space, "O(1)");
   assert.ok(vo.diagnostics.recognizedFields.includes("Time Complexity"));
-  const complexityOnly = parseOAProblemImportTextWithDiagnostics("Time Complexity: O(n)\nSpace Complexity: O(1)");
-  assert.equal(buildProblemImportFeedback(complexityOnly.diagnostics).tone, "error");
+  const complexityOnly = analyzeOAProblemImport("Time Complexity: O(n)\nSpace Complexity: O(1)");
+  assert.equal(complexityOnly.candidates.length, 0);
 }
 
 const markdown = `#  Basic Information

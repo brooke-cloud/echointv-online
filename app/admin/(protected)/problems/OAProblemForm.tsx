@@ -5,8 +5,9 @@ import Editor from "@monaco-editor/react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, ChevronLeft, FileCode2, Plus, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
 import { createOAProblem, createProblem, updateProblem } from "./actions";
-import { buildProblemImportFeedback, MAX_PROBLEM_IMPORT_CHARACTERS, parseOAProblemImportTextWithDiagnostics } from "@/lib/problem-content-import";
-import { buildProblemImportPreview, summarizeImportCandidate, type ImportCandidateKey, type ProblemImportCandidate, type ProblemImportPreview } from "@/lib/problem-import-preview";
+import { MAX_PROBLEM_IMPORT_CHARACTERS } from "@/lib/problem-content-import";
+import { summarizeImportCandidate } from "@/lib/problem-import-preview";
+import { analyzeOAProblemImport, type OAImportCandidate, type OAImportKey, type OAImportPreview } from "@/lib/oa-problem-import";
 
 type Example = { input: string; output: string; explanation: string };
 type Parameter = { name: string; type: string; description: string };
@@ -23,7 +24,7 @@ const emptyDraft: Draft = { title: "", company: "", role: "", difficulty: "", st
 const languageMap = { Python: "python", Java: "java", "C++": "cpp", JavaScript: "javascript", SQL: "sql" } as const;
 const solutionFieldMap = { Python: "solutionPython", Java: "solutionJava", "C++": "solutionCpp", JavaScript: "solutionJavascript", SQL: "solutionSql" } as const;
 
-function applyImportCandidate(draft: Draft, candidate: ProblemImportCandidate): Draft {
+function applyImportCandidate(draft: Draft, candidate: OAImportCandidate): Draft {
   if (candidate.key === "examples") {
     if (!Array.isArray(candidate.value)) return draft;
     const examples = candidate.value.filter((item): item is Example => Boolean(item && typeof item === "object" && typeof (item as Example).input === "string" && typeof (item as Example).output === "string" && typeof (item as Example).explanation === "string"));
@@ -41,27 +42,19 @@ function applyImportCandidate(draft: Draft, candidate: ProblemImportCandidate): 
     case "role": return { ...draft, role: candidate.value };
     case "difficulty": return { ...draft, difficulty: candidate.value };
     case "stage": return { ...draft, stage: candidate.value };
+    case "isFree": return { ...draft, isFree: candidate.value === "true" };
     case "category": return { ...draft, category: candidate.value };
     case "topics": return { ...draft, topics: candidate.value };
     case "description": return { ...draft, description: candidate.value };
     case "functionName": return { ...draft, functionName: candidate.value };
     case "returnDescription": return { ...draft, returnDescription: candidate.value };
     case "constraintsText": return { ...draft, constraintsText: candidate.value };
-    case "approachHowToThink": return { ...draft, approachHowToThink: candidate.value };
-    case "approachObservations": return { ...draft, approachObservations: candidate.value };
     case "approachSteps": return { ...draft, approachSteps: candidate.value };
     case "solutionPython": return { ...draft, solutionPython: candidate.value };
     case "solutionJava": return { ...draft, solutionJava: candidate.value };
     case "solutionCpp": return { ...draft, solutionCpp: candidate.value };
     case "solutionJavascript": return { ...draft, solutionJavascript: candidate.value };
     case "solutionSql": return { ...draft, solutionSql: candidate.value };
-    case "timeComplexity": return { ...draft, timeComplexity: candidate.value };
-    case "spaceComplexity": return { ...draft, spaceComplexity: candidate.value };
-    case "aiInterviewFocus": return { ...draft, aiInterviewFocus: candidate.value };
-    case "aiKeyConcepts": return { ...draft, aiKeyConcepts: candidate.value };
-    case "aiCommonMistakes": return { ...draft, aiCommonMistakes: candidate.value };
-    case "aiFollowUpQuestions": return { ...draft, aiFollowUpQuestions: candidate.value };
-    case "aiBetterStrategy": return { ...draft, aiBetterStrategy: candidate.value };
     default: return draft;
   }
 }
@@ -73,8 +66,8 @@ export default function OAProblemForm({ mode, createStage = "VO", problemId, ini
   const isOA = mode === "create" ? createStage === "OA" : initial?.stage === "OA";
   const hideAnalysis = isOA;
   const [draft, setDraft] = useState<Draft>(() => initial ?? { ...emptyDraft, stage: createStage }); const [submitting, setSubmitting] = useState(false); const [error, setError] = useState(""); const [importText, setImportText] = useState(""); const [importMessage, setImportMessage] = useState(""); const [importTone, setImportTone] = useState<"idle" | "success" | "warning" | "error">("idle");
-  const [pendingImport, setPendingImport] = useState<ProblemImportPreview | null>(null);
-  const [selectedImportKeys, setSelectedImportKeys] = useState<Set<ImportCandidateKey>>(new Set());
+  const [pendingImport, setPendingImport] = useState<OAImportPreview | null>(null);
+  const [selectedImportKeys, setSelectedImportKeys] = useState<Set<OAImportKey>>(new Set());
   const [undoDraft, setUndoDraft] = useState<Draft | null>(null);
   const update = (field: string, value: string) => setDraft((current) => ({ ...current, [field]: value }));
   const updateExample = (index: number, field: keyof Example, value: string) => setDraft((current) => ({ ...current, examples: current.examples.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item) }));
@@ -82,32 +75,11 @@ export default function OAProblemForm({ mode, createStage = "VO", problemId, ini
   const importProblemContent = () => {
     if (!importText.trim()) { setImportMessage("Paste problem content before importing."); setImportTone("error"); return; }
     if (importText.length > MAX_PROBLEM_IMPORT_CHARACTERS) { setImportMessage(`Content is too large to analyze safely. The limit is ${MAX_PROBLEM_IMPORT_CHARACTERS.toLocaleString()} characters.`); setImportTone("error"); setPendingImport(null); return; }
-    const { payload: parsed, diagnostics } = parseOAProblemImportTextWithDiagnostics(importText);
-    const preview = buildProblemImportPreview(importText, parsed);
-    const excludedOAFields: ImportCandidateKey[] = ["timeComplexity", "spaceComplexity", "aiInterviewFocus", "aiKeyConcepts", "aiCommonMistakes", "aiFollowUpQuestions", "aiBetterStrategy"];
-    const candidates = preview.candidates.filter((candidate) => candidate.key !== "stage" && !excludedOAFields.includes(candidate.key));
-    const approachKeys: ImportCandidateKey[] = ["approachHowToThink", "approachObservations", "approachSteps"];
-      const approachCandidates = candidates.filter((candidate) => approachKeys.includes(candidate.key));
-      if (approachCandidates.length) {
-        const firstIndex = candidates.findIndex((candidate) => approachKeys.includes(candidate.key));
-        candidates.splice(firstIndex, 0, {
-          ...approachCandidates[0],
-          key: "approachSteps",
-          label: "Approach",
-          value: approachCandidates.map((candidate) => String(candidate.value).trim()).filter(Boolean).join("\n\n"),
-          confidence: approachCandidates.every((candidate) => candidate.confidence === "high") ? "high" : "medium",
-        });
-        for (let index = candidates.length - 1; index > firstIndex; index--) {
-          if (approachKeys.includes(candidates[index].key)) candidates.splice(index, 1);
-        }
-      }
-    const warnings = [...diagnostics.warnings, ...preview.warnings];
-    const nextPreview = { ...preview, candidates, warnings: [...new Set(warnings)] };
+    const nextPreview = analyzeOAProblemImport(importText);
     setPendingImport(nextPreview);
     setSelectedImportKeys(new Set(nextPreview.candidates.filter((candidate) => candidate.confidence === "high" && !candidate.warning).map((candidate) => candidate.key)));
-    const feedback = buildProblemImportFeedback(diagnostics);
-    setImportTone(nextPreview.candidates.length ? (nextPreview.warnings.length ? "warning" : "success") : feedback.tone);
-    setImportMessage(nextPreview.candidates.length ? `Analysis complete. ${nextPreview.candidates.length} fields are ready for review; the form has not been changed.` : feedback.message);
+    setImportTone(nextPreview.candidates.length ? (nextPreview.warnings.length ? "warning" : "success") : "error");
+    setImportMessage(nextPreview.candidates.length ? `Analysis complete. ${nextPreview.candidates.length} OA fields are ready for review; the form has not been changed.` : "No supported OA template sections were recognized.");
   };
   const applyPendingImport = () => {
     if (!pendingImport) return;
