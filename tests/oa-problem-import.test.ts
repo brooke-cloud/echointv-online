@@ -67,6 +67,13 @@ assert.deepEqual(values.get("parameters"), [{ name: "x", type: "int", descriptio
 assert.match(String(values.get("solutionPython")), /def calculate/);
 assert.match(String(values.get("solutionJava")), /class Solution/);
 assert.equal(values.get("approachSteps"), "Use addition.");
+const structuredApproach = analyzeOAProblemImport("## Approach\n### How to Think\nReason about the recurrence.\n### Key Observations\nThe invariant holds.\n### Step-by-step Approach\n1. Iterate over items.");
+assert.match(String(structuredApproach.candidates.find((candidate) => candidate.key === "approachSteps")?.value), /Iterate over items/);
+const numberedApproach = analyzeOAProblemImport("## Constraints\n- 1 <= n <= 10\n**13. Approach**\n### How to Think\nUse a monotonic stack.\n### Step-by-step Approach\n1. Scan from left to right.");
+assert.equal(numberedApproach.candidates.find((candidate) => candidate.key === "approachSteps")?.value, "### How to Think\nUse a monotonic stack.\n### Step-by-step Approach\n1. Scan from left to right.");
+const formattedSections = analyzeOAProblemImport("## Title\n**Find Maximum K-Consistency Score**\n## Constraints\n- n > 0\n## Approach\n### Intuition\nKeep a running maximum.\n### Algorithm\nScan each price.\n## Time Complexity\nO(n)");
+assert.equal(formattedSections.candidates.find((candidate) => candidate.key === "title")?.value, "Find Maximum K-Consistency Score");
+assert.equal(formattedSections.candidates.find((candidate) => candidate.key === "approachSteps")?.value, "### Intuition\nKeep a running maximum.\n### Algorithm\nScan each price.");
 assert.ok(!result.candidates.some((candidate) => /complexity|analysis|follow/i.test(candidate.key)));
 assert.equal(analyzeOAProblemImport("Time Complexity: O(n)\nAI Analysis: test").candidates.length, 0);
 assert.ok(analyzeOAProblemImport("Stage: VO").warnings.some((warning) => warning.includes("not OA")));

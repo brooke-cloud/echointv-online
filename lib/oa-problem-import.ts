@@ -11,10 +11,13 @@ const headings: Record<string, string> = {
   "function description": "function", constraints: "constraintsText", solutions: "solutions",
   approach: "approachSteps",
 };
-const ignoredHeadings = /^(?:time complexity|space complexity|complexity|ai analysis|follow-up questions|better answer strategy|interview focus|key observations|step-by-step approach|how to think|common mistakes|interview type|notes?|similar problems|solution explanation|edge cases)(?:\s*[:\uFF1A].*)?$/i;
 const languageKeys: Record<string, OAImportKey> = { python: "solutionPython", java: "solutionJava", "c++": "solutionCpp", cpp: "solutionCpp", javascript: "solutionJavascript", js: "solutionJavascript", sql: "solutionSql" };
 const labels: Partial<Record<OAImportKey, string>> = { isFree: "Access", description: "Problem Description", examples: "Example", functionName: "Function Name", parameters: "Parameters", returnDescription: "Return Description", constraintsText: "Constraints", approachSteps: "Approach" };
-const cleanLabel = (line: string) => line.trim().replace(/^#{1,6}\s*/, "").replace(/^\d+[.)]\s*/, "").replace(/^\*\*(.*?)\*\*(.*)$/, "$1$2").trim();
+const cleanLabel = (line: string) => line.trim()
+  .replace(/^#{1,6}\s*/, "")
+  .replace(/^\*\*(.*?)\*\*(.*)$/, "$1$2")
+  .replace(/^\d+\s*[.)、]\s*/, "")
+  .trim();
 const splitHeading = (line: string) => {
   const cleaned = cleanLabel(line);
   const separator = cleaned.search(/[:\uFF1A]/);
@@ -36,7 +39,7 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
     const marker = line.trim().match(/^(```|~~~)/)?.[1];
     if (marker) { if (!fence) fence = marker; else if (fence === marker) fence = null; }
     // A missing closing solution fence must not swallow the following OA section.
-    const sectionHeading = !marker && /^\s*#{1,2}\s/.test(line) ? splitHeading(line) : null;
+    const sectionHeading = !marker && /^\s*#{1,6}\s/.test(line) ? splitHeading(line) : null;
     if (fence && sectionHeading) fence = null;
     const heading = !fence && !marker ? splitHeading(line) : null;
     if (heading && (isHeading(line) || /[:\uFF1A]/.test(line) || line.trim().toLowerCase() === heading.key || headings[line.trim().toLowerCase()])) {
@@ -44,11 +47,11 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
       sections.push(current);
       continue;
     }
-    if (!fence && !marker && (isHeading(line) || ignoredHeadings.test(cleanLabel(line)))) {
-      const nested = current?.key === "examples" && /^(?:example\s*\d+|input|output|explanation)\b/i.test(cleanLabel(line))
-        || current?.key === "solutions" && Boolean(languageKeys[cleanLabel(line).toLowerCase()])
-        || current?.key === "function" && /^(?:function name|parameters|return description)\b/i.test(cleanLabel(line));
-      if (!nested) { current = null; continue; }
+    // An unrecognized top-level Markdown heading ends the current OA section.
+    // Subheadings and bold text remain part of the section's content.
+    if (!fence && !marker && /^\s*#{1,2}\s/.test(line)) {
+      current = null;
+      continue;
     }
     if (current) current.lines.push(line);
   }
@@ -60,7 +63,8 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
   for (const section of sections) {
     const value = section.lines.join("\n").trim();
     switch (section.key) {
-      case "title": case "company": case "role": case "category": case "description": case "constraintsText": case "approachSteps":
+      case "title": add("title", value.replace(/^\*\*(.+)\*\*$/, "$1"), section.line); break;
+      case "company": case "role": case "category": case "description": case "constraintsText": case "approachSteps":
         add(section.key, value, section.line); break;
       case "difficulty": {
         const match = /^(easy|medium|hard)$/i.exec(value);
