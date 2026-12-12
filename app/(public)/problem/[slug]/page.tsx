@@ -10,6 +10,7 @@ import ProblemWorkspace from "@/components/ProblemWorkspace";
 import { hasProAccess } from "@/lib/billing/entitlements";
 import { isPaywallEnabled } from "@/lib/site-settings";
 import AccountAccessGate from "@/components/AccountAccessGate";
+import PaywallCard from "@/components/PaywallCard";
 import { decideContentAccess } from "@/lib/content-access";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -56,6 +57,9 @@ export default async function ProblemDetailPage({ params }: Props) {
     hasProAccess: proAccess,
   });
   const canAccess = access.allowed;
+  if (session && !canAccess) {
+    return <main className="min-h-screen bg-slate-50 px-4 py-8"><PaywallCard isLoggedIn /></main>;
+  }
   const [progressRecord, favoriteRecord] = session && !isDatabaseDisabled() ? await Promise.all([
     prisma.userProblemProgress.findUnique({ where: { userId_problemId: { userId: session.id, problemId: problem.id } }, select: { id: true } }),
     prisma.favorite.findUnique({ where: { userId_problemId: { userId: session.id, problemId: problem.id } }, select: { id: true } }),
