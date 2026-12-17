@@ -65,7 +65,7 @@ assert.equal((values.get("examples") as Array<{input: string}>).length, 2);
 assert.equal((values.get("examples") as Array<{input: string}>)[1].input, "x = 3");
 assert.deepEqual(values.get("parameters"), [{ name: "x", type: "int", description: "input value" }]);
 assert.match(String(values.get("solutionPython")), /def calculate/);
-assert.match(String(values.get("solutionJava")), /class Solution/);
+assert.equal(values.has("solutionJava"), false);
 assert.equal(values.get("approachSteps"), "Use addition.");
 const structuredApproach = analyzeOAProblemImport("## Approach\n### How to Think\nReason about the recurrence.\n### Key Observations\nThe invariant holds.\n### Step-by-step Approach\n1. Iterate over items.");
 assert.match(String(structuredApproach.candidates.find((candidate) => candidate.key === "approachSteps")?.value), /Iterate over items/);

@@ -13,6 +13,7 @@ const headings: Record<string, string> = {
 };
 const languageKeys: Record<string, OAImportKey> = { python: "solutionPython", java: "solutionJava", "c++": "solutionCpp", cpp: "solutionCpp", javascript: "solutionJavascript", js: "solutionJavascript", sql: "solutionSql" };
 const labels: Partial<Record<OAImportKey, string>> = { isFree: "Access", description: "Problem Description", examples: "Example", functionName: "Function Name", parameters: "Parameters", returnDescription: "Return Description", constraintsText: "Constraints", approachSteps: "Approach" };
+const supportedImportKeys = new Set<OAImportKey>(["title", "company", "role", "difficulty", "isFree", "category", "stage", "topics", "description", "examples", "functionName", "parameters", "returnDescription", "constraintsText", "solutionPython", "approachSteps"]);
 const cleanLabel = (line: string) => line.trim()
   .replace(/^#{1,6}\s*/, "")
   .replace(/^\*\*(.*?)\*\*(.*)$/, "$1$2")
@@ -56,6 +57,7 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
     if (current) current.lines.push(line);
   }
   const add = (key: OAImportKey, value: unknown, line: number, warning?: string) => {
+    if (!supportedImportKeys.has(key)) return;
     if (typeof value === "string" && !value.trim()) return;
     if (Array.isArray(value) && !value.length) return;
     candidates.push({ key, label: labels[key] || key.charAt(0).toUpperCase() + key.slice(1), value, confidence: warning ? "low" : "high", source: "OA template section", sourceLine: line, warning });
@@ -117,7 +119,7 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
       case "solutions": {
         let language: OAImportKey | null = null;
         let buffer: string[] = [];
-        const flush = () => { if (language) add(language, stripFence(buffer.join("\n")), section.line); buffer = []; };
+        const flush = () => { if (language === "solutionPython") add(language, stripFence(buffer.join("\n")), section.line); buffer = []; };
         let fenced = false;
         for (const line of section.lines) {
           const marker = line.trim().match(/^(```|~~~)\s*([\w+#+-]*)/);
