@@ -74,6 +74,8 @@ assert.equal(numberedApproach.candidates.find((candidate) => candidate.key === "
 const formattedSections = analyzeOAProblemImport("## Title\n**Find Maximum K-Consistency Score**\n## Constraints\n- n > 0\n## Approach\n### Intuition\nKeep a running maximum.\n### Algorithm\nScan each price.\n## Time Complexity\nO(n)");
 assert.equal(formattedSections.candidates.find((candidate) => candidate.key === "title")?.value, "Find Maximum K-Consistency Score");
 assert.equal(formattedSections.candidates.find((candidate) => candidate.key === "approachSteps")?.value, "### Intuition\nKeep a running maximum.\n### Algorithm\nScan each price.");
+const withComplexity = analyzeOAProblemImport("# Approach\n### Algorithm\nUse prefix sums.\n# Complexity Analysis\n### Time Complexity\nO(n sqrt n)\n### Space Complexity\nO(n)");
+assert.equal(withComplexity.candidates.find((candidate) => candidate.key === "approachSteps")?.value, "### Algorithm\nUse prefix sums.\n# Complexity Analysis\n### Time Complexity\nO(n sqrt n)\n### Space Complexity\nO(n)");
 assert.ok(!result.candidates.some((candidate) => /complexity|analysis|follow/i.test(candidate.key)));
 assert.equal(analyzeOAProblemImport("Time Complexity: O(n)\nAI Analysis: test").candidates.length, 0);
 assert.ok(analyzeOAProblemImport("Stage: VO").warnings.some((warning) => warning.includes("not OA")));

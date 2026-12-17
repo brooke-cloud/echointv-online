@@ -51,6 +51,10 @@ export function analyzeOAProblemImport(raw: string): OAImportPreview {
     // An unrecognized top-level Markdown heading ends the current OA section.
     // Subheadings and bold text remain part of the section's content.
     if (!fence && !marker && /^\s*#{1,2}\s/.test(line)) {
+      if (current?.key === "approachSteps" && /^complexity analysis$/i.test(cleanLabel(line))) {
+        current.lines.push(line);
+        continue;
+      }
       current = null;
       continue;
     }
