@@ -10,6 +10,34 @@ import rehypeKatex from "rehype-katex";
 
 interface Props {
   content: string;
+  normalizePastedLists?: boolean;
+}
+
+function normalizePastedListMarkdown(markdown: string) {
+  // Some rich-text exports escape Markdown markers and encode indentation.
+  if (!/^[\t ]*(?:&#x20;|&#32;)+[\t ]*\\[-+*][\t ]/im.test(markdown)
+    || !/^\d{1,9}\\\.[\t ]/m.test(markdown)) return markdown;
+
+  let fence: string | undefined;
+  return markdown.split(/\r?\n/).map((line) => {
+    const fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fenceMatch) {
+      const [, marker, suffix] = fenceMatch;
+      if (!fence) fence = marker;
+      else if (marker.startsWith(fence) && !suffix.trim()) fence = undefined;
+      return line;
+    }
+    if (fence) return line;
+
+    return line
+      .replace(/\\$/, "")
+      .replace(/^\\(#{1,6})(?=[\t ])/g, "$1")
+      .replace(/^(\d{1,9})\\\.(?=[\t ])/g, "$1.")
+      .replace(/^((?:[\t ]|&#x20;|&#32;)+)\\([-+*])(?=[\t ])/i,
+        (_, indent: string, marker: string) => indent.replace(/&#(?:x20|32);/gi, " ") + marker)
+      .replace(/\\`([^\n]+?)\\`/g, (_, code: string) =>
+        "`" + code.replace(/\\([\\*])/g, "$1") + "`");
+  }).join("\n");
 }
 
 export function preserveAsciiTreeBlocks(markdown: string) {
@@ -87,9 +115,10 @@ function normalizeMathDelimiters(markdown: string) {
     .join("\n");
 }
 
-export default function MarkdownRenderer({ content }: Props) {
+export default function MarkdownRenderer({ content, normalizePastedLists }: Props) {
   if (!content) return null;
-  const normalizedContent = normalizeMathDelimiters(preserveAsciiTreeBlocks(normalizeMarkdownTables(content)));
+  const markdown = normalizePastedLists ? normalizePastedListMarkdown(content) : content;
+  const normalizedContent = normalizeMathDelimiters(preserveAsciiTreeBlocks(normalizeMarkdownTables(markdown)));
 
   return (
     <div className="markdown-renderer text-gray-800">
@@ -168,19 +197,19 @@ export default function MarkdownRenderer({ content }: Props) {
           ========================= */
 
           ul: ({ children }) => (
-            <ul className="my-3 list-disc list-inside space-y-1.5 text-gray-700">
+            <ul className="my-3 list-disc list-outside space-y-1.5 pl-5 text-gray-700">
               {children}
             </ul>
           ),
 
           ol: ({ children, start }) => (
-            <ol start={start} className="my-3 list-decimal list-inside space-y-1.5 text-gray-700">
+            <ol start={start} className="my-3 list-decimal list-outside space-y-1.5 pl-6 text-gray-700">
               {children}
             </ol>
           ),
 
           li: ({ children }) => (
-            <li className="leading-relaxed">
+            <li className="leading-relaxed [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
               {children}
             </li>
           ),

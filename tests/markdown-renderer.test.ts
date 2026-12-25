@@ -33,6 +33,26 @@ assert.match(continuedList, /<ol[^>]*start="5"/);
 assert.match(continuedList, />Continued observation</);
 console.log("markdown renderer ordered-list continuation test passed");
 
+const pastedApproach = [
+  "\\### Step-by-step Approach\\",
+  "\\",
+  "1\\. Convert \\`current_time\\` to minutes.\\",
+  "&#x20;  \\- Calculate \\`hour \\* 60 + minute\\`.\\",
+  "\\",
+  "2\\. Return the difference.",
+  "",
+  "```text",
+  "1\\. Keep this literal.\\",
+  "```",
+].join("\r\n");
+const renderedApproach = renderToStaticMarkup(React.createElement(MarkdownRenderer, {
+  content: pastedApproach,
+  normalizePastedLists: true,
+}));
+assert.match(renderedApproach, /<h3[^>]*>Step-by-step Approach<\/h3>/);
+assert.match(renderedApproach, /<ol[^>]*>\s*<li[^>]*>[\s\S]*?Convert <code[^>]*>current_time<\/code> to minutes\.[\s\S]*?<ul[^>]*>\s*<li[^>]*>Calculate <code[^>]*>hour \* 60 \+ minute<\/code>\.\s*<\/li>\s*<\/ul>\s*<\/li>\s*<li[^>]*>[\s\S]*?Return the difference\.[\s\S]*?<\/li>\s*<\/ol>/);
+assert.ok(renderedApproach.includes("1\\. Keep this literal.\\"));
+
 const compactTable = "Actual task execution time depends on the task itself.\n| Function | Time Complexity | Explanation |\n|---|---|---|\n| addTask | O(k) | Register a task |";
 assert.match(normalizeMarkdownTables(compactTable), /itself\.\n\n\| Function/);
 const renderedTable = renderToStaticMarkup(React.createElement(MarkdownRenderer, { content: compactTable }));
