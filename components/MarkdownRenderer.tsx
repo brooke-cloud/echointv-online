@@ -246,15 +246,18 @@ export default function MarkdownRenderer({ content, normalizePastedLists }: Prop
                 w-full
                 overflow-x-auto
                 rounded-2xl
-                bg-gray-900
-                text-gray-100
-                shadow-inner
               "
             >
               <pre
                 className="
                   m-0
                   p-4
+                  rounded-2xl
+                  border
+                  border-slate-200
+                  bg-slate-100
+                  text-slate-900
+                  [.practice-workspace-dark_&]:border-slate-700
                   font-mono
                   text-xs
                   sm:text-sm
